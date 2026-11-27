@@ -11,7 +11,7 @@ signal cursor_hovered_unit(unit: Unit)
 
 const CELL_SIZE: Vector2 = Vector2(64, 64)
 
-@export var map_size: Vector2i = Vector2i(15, 10)
+@export var map_size: Vector2i = Vector2i(100, 100)
 
 @onready var turn_manager: TurnManager = $TurnManager
 @onready var terrain_layer: TileMapLayer = $GroundBase
@@ -50,62 +50,89 @@ func _ready() -> void:
 	turn_manager.start_game()
 	_init_map_states()
 	_register_interactables()
-	
+
+func _input(event: InputEvent) -> void:
+#mover a mapIdleState
+	if !is_instance_valid(turn_manager) or !turn_manager.is_player_phase():
+		return
+	if current_state != states.get(&"idle"):
+		return
+	if !cursor or !cursor.is_active:
+		return
+
+	if !Input.is_key_pressed(KEY_SHIFT):
+		return
+
+	var step: int = 0
+	if event.is_action_pressed(&"ui_right") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.keycode == KEY_RIGHT or event.keycode == KEY_D)):
+		step = 1
+	elif event.is_action_pressed(&"ui_left") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.keycode == KEY_LEFT or event.keycode == KEY_A)):
+		step = -1
+
+	if step != 0:
+		get_viewport().set_input_as_handled()
+		_cycle_available_unit(step)
+
 func _setup_camera_limits() -> void:
-	
-	if not camera:
+
+	if !camera:
 		return
 	
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = map_size.x * 64
 	camera.limit_bottom = map_size.y * 64
-	
+
 func is_cell_blocked_by_physics(cell: Vector2i) -> bool:
-	
+
 	var world_center: Vector2 = Grid.grid_to_world(cell) + Vector2(32, 32)
-	
 	var space_state = get_world_2d().direct_space_state
 	var query = PhysicsPointQueryParameters2D.new()
 	query.position = world_center
 	query.collision_mask = 1
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
-	
-	var result = space_state.intersect_point(query, 1)
-	return result.size() > 0
-	
+
+	return space_state.intersect_point(query, 1).size() > 0
+
+func _is_edge_blocked(from_cell: Vector2i, to_cell: Vector2i) -> bool:
+
+	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	if !space_state:
+		return false
+
+	var from_pos: Vector2 = Grid.grid_to_world(from_cell) + Vector2(32, 32)
+	var to_pos: Vector2 = Grid.grid_to_world(to_cell) + Vector2(32, 32)
+
+	var query := PhysicsRayQueryParameters2D.create(from_pos, to_pos)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+
+	return !space_state.intersect_ray(query).is_empty()
+
 func register_units() -> void:
-	
+
 	units_by_cell.clear()
 	
-	var player_spawns = get_node_or_null("PlayerSpawn")
-	if player_spawns:
-		for spawn_point in player_spawns.get_children():
-			for child in spawn_point.get_children():
-				if child is Unit:
-					child.grid_coord = Grid.world_to_grid(child.global_position)
-					units_by_cell[child.grid_coord] = child
-
-	var npcs = get_node_or_null("NPCs")
+	var containers = ["PlayerSpawn", "NPCs", "Enemys"]
 	
-	if npcs:
-		for child in npcs.get_children():
-			if child is Unit:
-				child.grid_coord = Grid.world_to_grid(child.global_position)
-				units_by_cell[child.grid_coord] = child
-
-	var enemys = get_node_or_null("Enemys")
-	if enemys:
-		for child in enemys.get_children():
-			if child is Unit:
-				child.grid_coord = Grid.world_to_grid(child.global_position)
-				units_by_cell[child.grid_coord] = child
+	for container_name in containers:
+		var container = get_node_or_null(container_name)
+		if !container:
+			continue
+		for node in container.get_children():
+			if node is Unit:
+				node.grid_coord = Grid.world_to_grid(node.global_position)
+				units_by_cell[node.grid_coord] = node
+			for sub_child in node.get_children():
+				if sub_child is Unit:
+					sub_child.grid_coord = Grid.world_to_grid(sub_child.global_position)
+					units_by_cell[sub_child.grid_coord] = sub_child
 
 func _on_cursor_cell_changed(new_cell: Vector2i) -> void:
 	
 	_update_camera_to_cell(new_cell)
-
 	var hovered_unit: Unit = get_unit_at_cell(new_cell)
 	cursor_hovered_unit.emit(hovered_unit)
 
@@ -114,27 +141,25 @@ func _on_cursor_cell_changed(new_cell: Vector2i) -> void:
 
 func _update_camera_to_cell(target_cell: Vector2i, instant: bool = false) -> void:
 
+	if !camera:
+		return
 	var target_pos: Vector2 = Grid.grid_to_world(target_cell) + Vector2(32, 32)
-	
 	if instant:
 		camera.position = target_pos
 		return
-		
 	var tween: Tween = create_tween()
 	tween.tween_property(camera, "position", target_pos, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-func _on_cursor_accept(selected_cell: Vector2i) -> void:
 	
+func _on_cursor_accept(selected_cell: Vector2i) -> void:
 	if current_state:
 		current_state.on_cursor_accept(selected_cell)
 
 func _on_cursor_cancel(selected_cell: Vector2i) -> void:
-	
 	if current_state:
 		current_state.on_cursor_cancel(selected_cell)
 
 func get_cells_at_range(origin: Vector2i, attack_range: int) -> Array[Vector2i]:
-	
+
 	var cells: Array[Vector2i] = []
 	for dx in range(-attack_range, attack_range + 1):
 		var dy_abs: int = attack_range - abs(dx)
@@ -155,7 +180,7 @@ func has_adjacent_enemy(cell: Vector2i, unit: Unit = selected_unit) -> bool:
 	return get_adjacent_enemies(cell, unit).size() > 0
 
 func get_adjacent_enemies(cell: Vector2i, unit: Unit = selected_unit) -> Array[Vector2i]:
-	
+
 	var valid_targets: Array[Vector2i] = []
 	if not is_instance_valid(unit):
 		return valid_targets
@@ -168,21 +193,9 @@ func get_adjacent_enemies(cell: Vector2i, unit: Unit = selected_unit) -> Array[V
 			if unit.is_valid_action_target(occupier):
 				valid_targets.append(target_cell)
 	return valid_targets
-	
-func _get_valid_attack_spots_for_target(target_cell: Vector2i, reachable: Dictionary, moving_unit: Unit) -> Array[Vector2i]:
-	
-	var spots: Array[Vector2i] = []
-	var attack_range: int = moving_unit.max_range if is_instance_valid(moving_unit) else 1
-	
-	var candidate_spots: Array[Vector2i] = get_cells_at_range(target_cell, attack_range)
-	for spot in candidate_spots:
-		if reachable.has(spot):
-			if not units_by_cell.has(spot) or units_by_cell[spot] == moving_unit:
-				spots.append(spot)
-	return spots
 
 func execute_action(action: String) -> void:
-	
+
 	match action:
 		"Esperar":
 			_finish_unit_turn()
@@ -203,12 +216,11 @@ func cancel_move() -> void:
 
 	selected_unit.grid_coord = unit_original_cell
 	selected_unit.snap_to_grid()
-
 	cursor.move_to_cell(unit_original_cell)
 	change_map_state(&"move")
-	
+
 func _finish_unit_turn() -> void:
-	
+
 	if is_instance_valid(selected_unit):
 		units_by_cell.erase(unit_original_cell)
 		units_by_cell[unit_destination_cell] = selected_unit
@@ -223,27 +235,16 @@ func _finish_unit_turn() -> void:
 		cursor.move_to_cell(unit_destination_cell)
 		cursor.is_active = true
 		change_map_state(&"idle")
-		
 		check_mission_status()
 
-		if not has_remaining_actions(Unit.Faction.PLAYER):
-			start_enemy_phase()
+		if !has_remaining_actions(Unit.Faction.PLAYER):
+			change_map_state(&"enemy_turn")
 	else:
 		change_map_state(&"idle")
 
-func _end_game(won: bool) -> void:
-	
-	change_map_state(&"game_over")
-	overlay_layer.clear()
-
-	if won:
-		match_won.emit()
-	else:
-		match_lost.emit()
-
 func _try_attack_target(target_cell: Vector2i) -> void:
-	
-	if not (target_cell in attackable_cells and units_by_cell.has(target_cell)):
+
+	if !(target_cell in attackable_cells) or !units_by_cell.has(target_cell):
 		return
 
 	combat_forecast_cleared.emit()
@@ -251,7 +252,6 @@ func _try_attack_target(target_cell: Vector2i) -> void:
 	overlay_layer.clear()
 
 	var target_unit: Unit = units_by_cell[target_cell]
-
 	var result: CombatResolver.CombatResult = await CombatResolver.execute_combat(selected_unit, target_unit)
 
 	if result.defender_died:
@@ -268,14 +268,14 @@ func _try_attack_target(target_cell: Vector2i) -> void:
 		if turn_manager.is_player_phase():
 			cursor.is_active = true
 			change_map_state(&"idle")
-			if not has_remaining_actions(Unit.Faction.PLAYER):
-				start_enemy_phase()
+			if !has_remaining_actions(Unit.Faction.PLAYER):
+				change_map_state(&"enemy_turn")
 		return
 
 	_finish_unit_turn()
 
-func get_reachable_cells(start: Vector2i, max_range: int) -> Dictionary:
-	
+func get_reachable_cells(start: Vector2i, max_range: int, faction: Unit.Faction = Unit.Faction.PLAYER) -> Dictionary:
+
 	var visited: Dictionary = {}
 	var queue: Array = []
 	queue.append([start, max_range])
@@ -284,7 +284,6 @@ func get_reachable_cells(start: Vector2i, max_range: int) -> Dictionary:
 	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 	while queue.size() > 0:
-		
 		var current = queue.pop_front()
 		var current_cell: Vector2i = current[0]
 		var moves_left: int = current[1]
@@ -295,36 +294,34 @@ func get_reachable_cells(start: Vector2i, max_range: int) -> Dictionary:
 		for dir in directions:
 			var neighbor: Vector2i = current_cell + dir
 
-			if not Grid.is_within_bounds(neighbor, map_size):
+			if !Grid.is_within_bounds(neighbor, map_size):
 				continue
-				
 			if is_cell_blocked_by_physics(neighbor):
 				continue
-
 			if _is_edge_blocked(current_cell, neighbor):
 				continue
 
 			if units_by_cell.has(neighbor):
 				var occupier: Unit = units_by_cell[neighbor]
-				if occupier.faction == Unit.Faction.ENEMY:
+				if is_instance_valid(occupier) and occupier.faction != faction:
 					continue
 
 			var remaining: int = moves_left - 1
-
-			if not visited.has(neighbor) or remaining > visited[neighbor]:
+			if !visited.has(neighbor) or remaining > visited[neighbor]:
 				visited[neighbor] = remaining
 				queue.append([neighbor, remaining])
 
 	return visited
 
-func get_path_to_target(start: Vector2i, target: Vector2i) -> Array[Vector2i]:
-	
+func get_path_to_target(start: Vector2i, target: Vector2i, max_range: int = 0, faction: Unit.Faction = Unit.Faction.PLAYER) -> Array[Vector2i]:
+
+	var range_limit: int = max_range if max_range > 0 else (selected_unit.move_range if selected_unit else 99)
 	var visited: Dictionary = {}
 	var came_from: Dictionary = {}
 	var queue: Array = []
 
-	queue.append([start, selected_unit.move_range])
-	visited[start] = selected_unit.move_range
+	queue.append([start, range_limit])
+	visited[start] = range_limit
 
 	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
@@ -335,30 +332,26 @@ func get_path_to_target(start: Vector2i, target: Vector2i) -> Array[Vector2i]:
 
 		if current_cell == target:
 			break
-
 		if moves_left <= 0:
 			continue
 
 		for dir in directions:
 			var neighbor: Vector2i = current_cell + dir
 
-			if not Grid.is_within_bounds(neighbor, map_size):
+			if !Grid.is_within_bounds(neighbor, map_size):
 				continue
-				
 			if is_cell_blocked_by_physics(neighbor):
 				continue
-				
 			if _is_edge_blocked(current_cell, neighbor):
 				continue
-				
+
 			if units_by_cell.has(neighbor):
 				var occupier: Unit = units_by_cell[neighbor]
-				if occupier.faction == Unit.Faction.ENEMY:
+				if is_instance_valid(occupier) and occupier.faction != faction:
 					continue
 
 			var remaining: int = moves_left - 1
-
-			if not visited.has(neighbor) or remaining > visited[neighbor]:
+			if !visited.has(neighbor) or remaining > visited[neighbor]:
 				visited[neighbor] = remaining
 				came_from[neighbor] = current_cell
 				queue.append([neighbor, remaining])
@@ -367,7 +360,7 @@ func get_path_to_target(start: Vector2i, target: Vector2i) -> Array[Vector2i]:
 	var curr: Vector2i = target
 	while curr != start:
 		path.append(curr)
-		if not came_from.has(curr):
+		if !came_from.has(curr):
 			return []
 		curr = came_from[curr]
 
@@ -391,253 +384,17 @@ func reset_faction_actions(faction: Unit.Faction) -> void:
 		if is_instance_valid(unit) and unit.faction == faction:
 			unit.has_acted = false
 
-func start_enemy_phase() -> void:
-	
-	reset_faction_actions(Unit.Faction.ENEMY)
-	cursor.is_active = false
-	turn_manager.switch_to_enemy_phase()
-	await get_tree().create_timer(1.0).timeout
-
-	reset_faction_actions(Unit.Faction.ENEMY)
-	await get_tree().create_timer(0.6).timeout
-
-	var enemies: Array[Unit] = get_units_of_faction(Unit.Faction.ENEMY)
-	for enemy in enemies:
-		if not is_instance_valid(enemy) or enemy.has_acted:
-			continue
-		await _process_enemy_turn(enemy)
-
-	start_player_phase()
-
-func _process_enemy_turn(enemy: Unit) -> void:
-	
-	if not is_instance_valid(enemy):
-		return
-
-	cursor.move_to_cell(enemy.grid_coord)
-	await get_tree().create_timer(0.3).timeout
-
-	var reachable: Dictionary = get_reachable_cells_for_faction(enemy.grid_coord, enemy.move_range, Unit.Faction.ENEMY)
-	var player_units: Array[Unit] = get_units_of_faction(Unit.Faction.PLAYER)
-	
-	if player_units.is_empty():
-		enemy.has_acted = true
-		return
-
-	var best_attack_dest: Vector2i = Vector2i(-1, -1)
-	var chosen_target: Unit = null
-
-	for player in player_units:
-		var attack_spots: Array[Vector2i] = _get_valid_attack_spots_for_target(player.grid_coord, reachable, enemy)
-		if not attack_spots.is_empty():
-			best_attack_dest = attack_spots[0]
-			chosen_target = player
-			break
-
-	if chosen_target != null:
-		selected_unit = enemy
-		unit_original_cell = enemy.grid_coord
-		unit_destination_cell = best_attack_dest
-
-		if best_attack_dest != enemy.grid_coord:
-			var old_cell: Vector2i = enemy.grid_coord
-			var path: Array[Vector2i] = get_path_for_faction(old_cell, best_attack_dest, enemy.move_range, Unit.Faction.ENEMY)
-
-			if not path.is_empty():
-				units_by_cell.erase(old_cell)
-				units_by_cell[best_attack_dest] = enemy
-				await enemy.follow_path(path)
-
-		var result: CombatResolver.CombatResult = await CombatResolver.execute_combat(enemy, chosen_target)
-		
-		if result.defender_died:
-			await _destroy_unit(chosen_target)
-		elif result.attacker_died:
-			await _destroy_unit(enemy)
-
-		if is_instance_valid(enemy):
-			enemy.has_acted = true
-		selected_unit = null
-		await get_tree().create_timer(0.3).timeout
-		return
-
-	var closest_player: Unit = _get_closest_unit(enemy.grid_coord, player_units)
-	var best_approach_cell: Vector2i = _get_best_approach_cell(reachable, closest_player.grid_coord, enemy)
-
-	if best_approach_cell != enemy.grid_coord:
-		var old_cell: Vector2i = enemy.grid_coord
-		var path: Array[Vector2i] = get_path_for_faction(old_cell, best_approach_cell, enemy.move_range, Unit.Faction.ENEMY)
-
-		if not path.is_empty():
-			units_by_cell.erase(old_cell)
-			units_by_cell[best_approach_cell] = enemy
-			await enemy.follow_path(path)
-
-	if is_instance_valid(enemy):
-		enemy.has_acted = true
-	await get_tree().create_timer(0.2).timeout
-
 func get_units_of_faction(faction: Unit.Faction) -> Array[Unit]:
-	
+
 	var result: Array[Unit] = []
 	for unit in units_by_cell.values():
 		if is_instance_valid(unit) and unit.faction == faction:
 			result.append(unit)
 	return result
 
-func _get_closest_unit(origin: Vector2i, targets: Array[Unit]) -> Unit:
-	
-	var closest: Unit = targets[0]
-	var min_distance: int = 999999
-	for target in targets:
-		var dist: int = abs(origin.x - target.grid_coord.x) + abs(origin.y - target.grid_coord.y)
-		if dist < min_distance:
-			min_distance = dist
-			closest = target
-	return closest
-
-func _get_best_approach_cell(reachable: Dictionary, target_cell: Vector2i, moving_unit: Unit) -> Vector2i:
-	
-	var best_cell: Vector2i = moving_unit.grid_coord
-	var min_distance: int = abs(best_cell.x - target_cell.x) + abs(best_cell.y - target_cell.y)
-
-	for cell in reachable.keys():
-		if not units_by_cell.has(cell) or units_by_cell[cell] == moving_unit:
-			var dist: int = abs(cell.x - target_cell.x) + abs(cell.y - target_cell.y)
-			if dist < min_distance:
-				min_distance = dist
-				best_cell = cell
-
-	return best_cell
-
-func get_reachable_cells_for_faction(start: Vector2i, max_range: int, faction: Unit.Faction) -> Dictionary:
-	
-	var visited: Dictionary = {}
-	var queue: Array = []
-	queue.append([start, max_range])
-	visited[start] = max_range
-
-	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-
-	while queue.size() > 0:
-		var current = queue.pop_front()
-		var current_cell: Vector2i = current[0]
-		var moves_left: int = current[1]
-
-		if moves_left <= 0:
-			continue
-
-		for dir in directions:
-			var neighbor: Vector2i = current_cell + dir
-
-			if not Grid.is_within_bounds(neighbor, map_size):
-				continue
-				
-			if is_cell_blocked_by_physics(neighbor):
-				continue
-				
-			if _is_edge_blocked(current_cell, neighbor):
-				continue
-
-			if units_by_cell.has(neighbor):
-				var occupier: Unit = units_by_cell[neighbor]
-				if is_instance_valid(occupier) and occupier.faction != faction:
-					continue
-
-			var remaining: int = moves_left - 1
-
-			if not visited.has(neighbor) or remaining > visited[neighbor]:
-				visited[neighbor] = remaining
-				queue.append([neighbor, remaining])
-
-	return visited
-
-func get_path_for_faction(start: Vector2i, target: Vector2i, max_range: int, faction: Unit.Faction) -> Array[Vector2i]:
-
-	var visited: Dictionary = {}
-	var came_from: Dictionary = {}
-	var queue: Array = []
-
-	queue.append([start, max_range])
-	visited[start] = max_range
-
-	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-
-	while queue.size() > 0:
-		var current = queue.pop_front()
-		var current_cell: Vector2i = current[0]
-		var moves_left: int = current[1]
-
-		if current_cell == target:
-			break
-
-		if moves_left <= 0:
-			continue
-
-		for dir in directions:
-			var neighbor: Vector2i = current_cell + dir
-
-			if not Grid.is_within_bounds(neighbor, map_size):
-				continue
-				
-			if is_cell_blocked_by_physics(neighbor):
-				continue
-				
-			if _is_edge_blocked(current_cell, neighbor):
-				continue
-				
-			if units_by_cell.has(neighbor):
-				var occupier: Unit = units_by_cell[neighbor]
-				if is_instance_valid(occupier) and occupier.faction != faction:
-					continue
-
-			var remaining: int = moves_left - 1
-
-			if not visited.has(neighbor) or remaining > visited[neighbor]:
-				visited[neighbor] = remaining
-				came_from[neighbor] = current_cell
-				queue.append([neighbor, remaining])
-
-	var path: Array[Vector2i] = []
-	var curr: Vector2i = target
-	while curr != start:
-		path.append(curr)
-		if not came_from.has(curr):
-			return []
-		curr = came_from[curr]
-
-	path.reverse()
-	return path
-
-func _get_adjacent_player_targets(cell: Vector2i) -> Array[Unit]:
-	
-	var players: Array[Unit] = []
-	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-	for dir in directions:
-		var neighbor: Vector2i = cell + dir
-		if units_by_cell.has(neighbor):
-			var occupier: Unit = units_by_cell[neighbor]
-			if is_instance_valid(occupier) and occupier.faction == Unit.Faction.PLAYER:
-				players.append(occupier)
-	return players
-
-func start_player_phase() -> void:
-	
-	turn_manager.switch_to_player_phase()
-	await get_tree().create_timer(1.0).timeout
-
-	check_mission_status()
-	reset_faction_actions(Unit.Faction.PLAYER)
-	
-	var leader: Unit = get_leader()
-	cursor.move_to_cell(leader.grid_coord)
-	
-	cursor.is_active = true
-	change_map_state(&"idle")
-
 func _destroy_unit(unit: Unit) -> void:
-	
-	if not is_instance_valid(unit):
+
+	if !is_instance_valid(unit):
 		return
 		
 	for coord in units_by_cell.keys():
@@ -650,13 +407,14 @@ func _destroy_unit(unit: Unit) -> void:
 	
 	await get_tree().process_frame
 	check_mission_status()
-	
+
 func _init_map_states() -> void:
-	
+
 	states[&"idle"] = MapStateIdle.new()
 	states[&"move"] = MapStateMove.new()
 	states[&"menu"] = MapStateActionMenu.new()
 	states[&"attack"] = MapStateAttackTarget.new()
+	states[&"enemy_turn"] = MapStateEnemyTurn.new()
 	states[&"game_over"] = MapStateGameOver.new()
 
 	for state in states.values():
@@ -665,8 +423,8 @@ func _init_map_states() -> void:
 	change_map_state(&"idle")
 
 func change_map_state(state_name: StringName) -> void:
-	
-	if not states.has(state_name):
+
+	if !states.has(state_name):
 		return
 	if current_state:
 		current_state.exit()
@@ -674,8 +432,8 @@ func change_map_state(state_name: StringName) -> void:
 	current_state.enter()
 
 func check_mission_status() -> void:
-	
-	if not victory_condition:
+
+	if !victory_condition:
 		return
 
 	if victory_condition.is_defeat_achieved(self):
@@ -686,23 +444,6 @@ func check_mission_status() -> void:
 	if victory_condition.is_victory_achieved(self):
 		change_map_state(&"game_over")
 		match_won.emit()
-		return
-
-func _is_defeat_incurred() -> bool:
-	
-	var remaining_players: Array[Unit] = get_units_of_faction(Unit.Faction.PLAYER)
-	if remaining_players.is_empty():
-		return true
-
-	var leader_alive: bool = false
-	for player in remaining_players:
-		if "is_leader" in player and player.is_leader:
-			leader_alive = true
-			break
-			
-		leader_alive = true 
-
-	return not leader_alive
 
 func get_unit_at_cell(cell: Vector2i) -> Unit:
 	return units_by_cell.get(cell, null)
@@ -710,25 +451,8 @@ func get_unit_at_cell(cell: Vector2i) -> Unit:
 func _on_turn_phase_changed(phase: StringName) -> void:
 	phase_changed.emit(phase)
 
-func _is_edge_blocked(from_cell: Vector2i, to_cell: Vector2i) -> bool:
-	
-	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	if not space_state:
-		return false
-
-	var from_pos: Vector2 = Grid.grid_to_world(from_cell) + Vector2(32, 32)
-	var to_pos: Vector2 = Grid.grid_to_world(to_cell) + Vector2(32, 32)
-
-	var query := PhysicsRayQueryParameters2D.create(from_pos, to_pos)
-	query.collision_mask = 1
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-
-	var hit: Dictionary = space_state.intersect_ray(query)
-	return not hit.is_empty()
-
 func get_adjacent_interaction(cell: Vector2i) -> MapInteractionTrigger:
-	
+
 	var neighbors: Array[Vector2i] = [
 		cell + Vector2i.UP,
 		cell + Vector2i.DOWN,
@@ -743,60 +467,31 @@ func get_adjacent_interaction(cell: Vector2i) -> MapInteractionTrigger:
 	return null
 
 func can_unit_interact() -> bool:
-	
-	if not selected_unit:
+	if !selected_unit:
 		return false
-		
-	var trigger = get_adjacent_interaction(selected_unit.grid_coord)
-	return trigger != null
+	return get_adjacent_interaction(selected_unit.grid_coord) != null
 
 func _register_interactables() -> void:
-	
+
 	triggers_by_cell.clear()
-	
 	for node in get_tree().get_nodes_in_group("interaction_triggers"):
 		if node is MapInteractionTrigger and node.is_active:
 			for cell in node.trigger_cells:
 				triggers_by_cell[cell] = node
 
-
 func get_leader() -> Unit:
-	
+
 	var player_units: Array[Unit] = get_units_of_faction(Unit.Faction.PLAYER)
-	
 	for unit in player_units:
 		if unit.is_leader:
 			return unit
-			
-	return player_units[0]
-
-func _input(event: InputEvent) -> void:
-
-	if not is_instance_valid(turn_manager) or not turn_manager.is_player_phase():
-		return
-	if current_state != states.get(&"idle"):
-		return
-	if not cursor or not cursor.is_active:
-		return
-
-	if not Input.is_key_pressed(KEY_SHIFT):
-		return
-
-	var step: int = 0
-	if event.is_action_pressed(&"ui_right") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.keycode == KEY_RIGHT or event.keycode == KEY_D)):
-		step = 1
-	elif event.is_action_pressed(&"ui_left") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.keycode == KEY_LEFT or event.keycode == KEY_A)):
-		step = -1
-
-	if step != 0:
-		get_viewport().set_input_as_handled()
-		_cycle_available_unit(step)
+	return player_units[0] if !player_units.is_empty() else null
 
 func _cycle_available_unit(step: int) -> void:
-	
+
 	var available: Array[Unit] = []
 	for unit in units_by_cell.values():
-		if is_instance_valid(unit) and unit.faction == Unit.Faction.PLAYER and not unit.has_acted:
+		if is_instance_valid(unit) and unit.faction == Unit.Faction.PLAYER and !unit.has_acted:
 			available.append(unit)
 
 	if available.is_empty():

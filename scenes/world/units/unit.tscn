@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cascdeuut8vas" path="res://scripts/unitState/WalkState.gd" id="4_bqfjd"]
 [ext_resource type="Script" uid="uid://cas7upge1ih4k" path="res://scripts/unitState/AttackState.gd" id="5_lbhm6"]
 [ext_resource type="Script" uid="uid://bmv02vacutito" path="res://scripts/unitState/HealState.gd" id="7_v2l01"]
+[ext_resource type="Script" uid="uid://beb4yv4mdmtjp" path="res://scripts/unitState/DeadState.gd" id="8_pbhl2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_v2l01"]
 atlas = ExtResource("2_hc1bt")
@@ -121,6 +122,9 @@ script = ExtResource("5_lbhm6")
 
 [node name="HealState" type="Node2D" parent="StateMachine" unique_id=930765675]
 script = ExtResource("7_v2l01")
+
+[node name="DeadState" type="Node2D" parent="StateMachine" unique_id=1322356128]
+script = ExtResource("8_pbhl2")
 
 [node name="PlayerSfx" type="AudioStreamPlayer" parent="." unique_id=1541921732]
 bus = &"player"
