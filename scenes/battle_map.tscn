@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ckdu1glrfb1lm" path="res://scripts/BattleMap.gd" id="1_67bvd"]
 [ext_resource type="PackedScene" uid="uid://cogojiye6cwlc" path="res://scenes/grid_cursor.tscn" id="1_qhp1x"]
 [ext_resource type="Texture2D" uid="uid://bc7rkw4jlh2kf" path="res://overlay_box.tres" id="2_5utsm"]
-[ext_resource type="Script" uid="uid://kmbs5c3vkfu2" path="res://scripts/TurnManager.gd" id="2_hpw63"]
+[ext_resource type="Script" uid="uid://kmbs5c3vkfu2" path="res://scripts/Combat/TurnManager.gd" id="2_hpw63"]
 [ext_resource type="TileSet" uid="uid://dm10wjjyebs2t" path="res://game_tileset.tres" id="4_qlait"]
 [ext_resource type="Texture2D" uid="uid://yxb1qnkm06wa" path="res://Assets/Tiny Swords/Terrain/Tileset/Water Background color.png" id="4_t3v4a"]
 [ext_resource type="TileSet" uid="uid://ckg4vsmiv286v" path="res://decoration_tileset.tres" id="6_umtsg"]

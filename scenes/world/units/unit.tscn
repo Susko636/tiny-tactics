@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://vh216qpxc3sx"]
 
-[ext_resource type="Script" uid="uid://bg2j6k1g461b0" path="res://scripts/Unit.gd" id="1_o7ajc"]
+[ext_resource type="Script" uid="uid://bg2j6k1g461b0" path="res://scripts/unitState/Unit.gd" id="1_o7ajc"]
 [ext_resource type="Texture2D" uid="uid://gimhwekg8vpn" path="res://Assets/Tiny Swords/Units/Blue Units/Monk/Heal_Effect.png" id="2_hc1bt"]
 [ext_resource type="Script" uid="uid://kk32m70bedyl" path="res://scripts/unitState/UnitStateMachine.gd" id="2_mvd5b"]
 [ext_resource type="Script" uid="uid://b2o1gqyo0io2w" path="res://scripts/unitState/IdleState.gd" id="3_nfpyq"]

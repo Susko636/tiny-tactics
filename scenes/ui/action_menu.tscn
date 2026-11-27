@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bawlvq1t2aude"]
 
-[ext_resource type="Script" uid="uid://3fxfkb5djcj6" path="res://scripts/ActionMenu.gd" id="1_m2v2x"]
+[ext_resource type="Script" uid="uid://3fxfkb5djcj6" path="res://scripts/Menus/ActionMenu.gd" id="1_m2v2x"]
 [ext_resource type="Texture2D" uid="uid://b02lq3jy6owrv" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Wood Table/WoodTable.png" id="2_irjmx"]
 [ext_resource type="Texture2D" uid="uid://dn6ga1461mamc" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/BigBlueButton_Regular.png" id="3_03mqw"]
 [ext_resource type="Texture2D" uid="uid://bdkwgbgbgyb57" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/BigBlueButton_Pressed.png" id="4_03mqw"]

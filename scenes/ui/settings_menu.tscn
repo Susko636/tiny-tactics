@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bj0ek3hb6nuu5"]
 
-[ext_resource type="Script" uid="uid://bs016otcx27gu" path="res://scripts/SettingsMenu.gd" id="1_yu862"]
+[ext_resource type="Script" uid="uid://bs016otcx27gu" path="res://scripts/Menus/SettingsMenu.gd" id="1_yu862"]
 [ext_resource type="Texture2D" uid="uid://dy4q4fw687nqr" path="res://Assets/Tiny Swords/UI Elements/UI Banners from the store page/Ribbons/Menu.png" id="2_mishw"]
 [ext_resource type="Texture2D" uid="uid://bu1xai6b4dv54" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Banners/Banner_Slots.png" id="3_h271e"]
 [ext_resource type="Texture2D" uid="uid://dus7pr0kbwvqf" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Icons/Icon_12.png" id="4_yu862"]

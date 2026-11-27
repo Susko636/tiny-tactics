@@ -59,7 +59,7 @@ func _setup_camera_limits() -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = map_size.x * 64
-	camera.limit_bottom = map_size.y * 64	
+	camera.limit_bottom = map_size.y * 64
 	
 func is_cell_blocked_by_physics(cell: Vector2i) -> bool:
 	
@@ -769,3 +769,55 @@ func get_leader() -> Unit:
 			return unit
 			
 	return player_units[0]
+
+func _input(event: InputEvent) -> void:
+
+	if not is_instance_valid(turn_manager) or not turn_manager.is_player_phase():
+		return
+	if current_state != states.get(&"idle"):
+		return
+	if not cursor or not cursor.is_active:
+		return
+
+	if not Input.is_key_pressed(KEY_SHIFT):
+		return
+
+	var step: int = 0
+	if event.is_action_pressed(&"ui_right") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.keycode == KEY_RIGHT or event.keycode == KEY_D)):
+		step = 1
+	elif event.is_action_pressed(&"ui_left") or (event is InputEventKey and event.is_pressed() and not event.is_echo() and (event.keycode == KEY_LEFT or event.keycode == KEY_A)):
+		step = -1
+
+	if step != 0:
+		get_viewport().set_input_as_handled()
+		_cycle_available_unit(step)
+
+func _cycle_available_unit(step: int) -> void:
+	
+	var available: Array[Unit] = []
+	for unit in units_by_cell.values():
+		if is_instance_valid(unit) and unit.faction == Unit.Faction.PLAYER and not unit.has_acted:
+			available.append(unit)
+
+	if available.is_empty():
+		return
+
+	available.sort_custom(func(a: Unit, b: Unit) -> bool:
+		if a.grid_coord.y == b.grid_coord.y:
+			return a.grid_coord.x < b.grid_coord.x
+		return a.grid_coord.y < b.grid_coord.y
+	)
+
+	var current_index: int = -1
+	for i in range(available.size()):
+		if available[i].grid_coord == cursor.cell:
+			current_index = i
+			break
+
+	var target_index: int = 0
+	if current_index == -1:
+		target_index = 0 if step > 0 else (available.size() - 1)
+	else:
+		target_index = posmod(current_index + step, available.size())
+
+	cursor.move_to_cell(available[target_index].grid_coord)

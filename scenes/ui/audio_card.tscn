@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cvbsjefyy5m44"]
 
-[ext_resource type="Script" uid="uid://oeckmd4soknr" path="res://scripts/AudioCard.gd" id="1_8qt1k"]
+[ext_resource type="Script" uid="uid://oeckmd4soknr" path="res://scripts/Audio/AudioCard.gd" id="1_8qt1k"]
 [ext_resource type="Texture2D" uid="uid://cqnkkvdx1dwni" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Banners/Banner.png" id="1_u0n7f"]
 
 [node name="AudioCard" type="Control" unique_id=355510544]

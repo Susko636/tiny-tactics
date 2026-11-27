@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b7p4xmawpr1jk"]
 
 [ext_resource type="Texture2D" uid="uid://ceal8ej5fjmdg" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Papers/SpecialPaper.png" id="1_4ll5t"]
-[ext_resource type="Script" uid="uid://cpwfgwvcvlyep" path="res://scripts/UnitInfoCard.gd" id="1_txbra"]
+[ext_resource type="Script" uid="uid://cpwfgwvcvlyep" path="res://scripts/Cards/UnitInfoCard.gd" id="1_txbra"]
 [ext_resource type="Texture2D" uid="uid://dgy1e0k8l6w6r" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Bars/SmallBar_Base.png" id="3_oyccn"]
 [ext_resource type="Texture2D" uid="uid://bd7ktqfmyjjn6" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Bars/SmallBar_Fill.png" id="4_vovsl"]
 [ext_resource type="Texture2D" uid="uid://dbxbxln3ivm7w" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Icons/Icon_05.png" id="5_u04vh"]

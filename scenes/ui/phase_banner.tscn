@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dbtxt5vyhx260"]
 
-[ext_resource type="Script" uid="uid://dmdga4upugss3" path="res://scripts/PhaseBanner.gd" id="1_4ufsn"]
+[ext_resource type="Script" uid="uid://dmdga4upugss3" path="res://scripts/Cards/PhaseBanner.gd" id="1_4ufsn"]
 [ext_resource type="Texture2D" uid="uid://ca1ikqnj1u8kr" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Ribbons/SmallRibbonsBlue.png" id="2_4qfvt"]
 
 [node name="PhaseBanner" type="Control" unique_id=414047391]

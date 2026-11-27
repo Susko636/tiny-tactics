@@ -14,6 +14,7 @@ extends Node
 var current_level_index: int = 0
 var battle_map: BattleMap = null
 var game_ended: bool = false
+var is_defeat: bool = false
 @export var ui_card_info: AudioStream
 
 func _ready() -> void:
@@ -103,7 +104,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	if game_ended and event.is_action_pressed("aceptar"):
 		get_viewport().set_input_as_handled()
-		get_tree().reload_current_scene()
+		if is_defeat:
+			game_ended = false
+			is_defeat = false
+			if phase_banner:
+				phase_banner.hide()
+			load_level(current_level_index)
+		else:
+			get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 
 func _on_match_won() -> void:
 	
@@ -115,7 +123,7 @@ func _on_match_won() -> void:
 	var next_index: int = current_level_index + 1
 	if next_index < level_scenes.size():
 		unit_info_card.clear()
-		await phase_banner.show_temporary_banner("¡NIVEL SUPERADO!", true, 2.5)
+		await phase_banner.show_temporary_banner("¡NIVEL SUPERADO!", true, 1.5)
 		load_level(next_index)
 	else:
 		unit_info_card.clear()
@@ -131,6 +139,7 @@ func _on_match_lost() -> void:
 	battle_map.set_process_unhandled_input(false)
 
 	game_ended = true
+	is_defeat = true
 	phase_banner.show_end_game_banner("DERROTA...", false)
 
 func _on_phase_changed(phase: StringName) -> void:
@@ -143,5 +152,4 @@ func _on_pause_restart_requested() -> void:
 	load_level(current_level_index)
 
 func _on_pause_main_menu_requested() -> void:
-	
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")

@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://8vxpnrthyntn"]
 
 [ext_resource type="Texture2D" uid="uid://bll8ohhaq4crs" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Swords/Sword.png" id="1_lppu5"]
-[ext_resource type="Script" uid="uid://cpsyx6w827sam" path="res://scripts/MainMenu.gd" id="1_w3h5g"]
+[ext_resource type="Script" uid="uid://cpsyx6w827sam" path="res://scripts/Menus/MainMenu.gd" id="1_w3h5g"]
 [ext_resource type="Texture2D" uid="uid://d078nki67jxpw" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Swords/Sword_r.png" id="2_6xkr4"]
 [ext_resource type="Texture2D" uid="uid://yxb1qnkm06wa" path="res://Assets/Tiny Swords/Terrain/Tileset/Water Background color.png" id="3_b8wrl"]
 [ext_resource type="TileSet" uid="uid://dm10wjjyebs2t" path="res://game_tileset.tres" id="4_s01ir"]

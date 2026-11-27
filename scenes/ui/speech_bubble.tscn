@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://8r2bvnmfbema"]
 
 [ext_resource type="StyleBox" uid="uid://d0723atfyxbxo" path="res://bubble_text.tres" id="1_ad2a6"]
-[ext_resource type="Script" uid="uid://dee4mu2ei8tlg" path="res://scripts/SpeechBubble.gd" id="2_rtw6t"]
+[ext_resource type="Script" uid="uid://dee4mu2ei8tlg" path="res://scripts/Cards/SpeechBubble.gd" id="2_rtw6t"]
 
 [node name="SpeechBubble" type="PanelContainer" unique_id=856556417]
 anchors_preset = -1

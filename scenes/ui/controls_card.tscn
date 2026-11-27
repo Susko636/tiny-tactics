@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://datovbh08ftjl"]
 
-[ext_resource type="Script" uid="uid://d1m5vptc16m3i" path="res://scripts/ControlsCard.gd" id="1_kua1h"]
+[ext_resource type="Script" uid="uid://d1m5vptc16m3i" path="res://scripts/Cards/ControlsCard.gd" id="1_kua1h"]
 [ext_resource type="Texture2D" uid="uid://cqnkkvdx1dwni" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Banners/Banner.png" id="2_v0w0i"]
 
 [node name="ControlsCard" type="Control" unique_id=355510544]
