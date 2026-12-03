@@ -19,6 +19,8 @@ level_scenes = Array[PackedScene]([ExtResource("2_jyhfs"), ExtResource("3_o6xl0"
 
 [node name="BattleMap" parent="SceneContainer" unique_id=953501615 instance=ExtResource("4_tipki")]
 
+[node name="Rooster" type="Node2D" parent="." unique_id=1145331029]
+
 [node name="UI_Layer" type="CanvasLayer" parent="." unique_id=656514183]
 
 [node name="PhaseBanner" parent="UI_Layer" unique_id=414047391 instance=ExtResource("5_choun")]

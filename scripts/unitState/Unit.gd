@@ -160,3 +160,39 @@ func _play_sfx(stream: AudioStream) -> void:
 	var sfx: AudioStreamPlayer = player_sfx if faction == Faction.PLAYER else enemy_sfx
 	sfx.stream = stream
 	sfx.play()
+
+func get_profile_data() -> Dictionary:
+	
+	return {
+		"id": character_name,
+		"character_name": character_name,
+		"max_hp": max_hp,
+		"strength": strength,
+		"defense": defense,
+		"move_range": move_range,
+		"min_range": min_range,
+		"max_range": max_range,
+		"is_leader": is_leader,
+		"is_healer": is_healer,
+		"sprite_frames": sprite.sprite_frames,
+		"hit_sfx": hit_sfx,
+		"attack_sfx": attack_sfx,
+		"throw_sfx": throw_sfx
+	}
+
+func apply_profile_data(data: Dictionary) -> void:
+
+	character_name = data.character_name
+	max_hp = data.max_hp
+	current_hp = data.max_hp 
+	strength = data.strength
+	defense = data.defense
+	move_range = data.move_range
+	min_range = data.min_range
+	max_range = data.max_range
+	is_leader = data.is_leader
+	is_healer = data.is_healer
+	hit_sfx = data.hit_sfx
+	attack_sfx = data.attack_sfx
+	throw_sfx = data.throw_sfx
+	sprite.sprite_frames = data.sprite_frames

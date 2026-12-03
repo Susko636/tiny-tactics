@@ -31,7 +31,6 @@ objective_description = "Salir al puente"
 metadata/_custom_type_script = "uid://dccrjer0atyib"
 
 [node name="Level_00" unique_id=953501615 instance=ExtResource("1_yi81j")]
-map_size = Vector2i(100, 100)
 victory_condition = SubResource("Resource_3qbue")
 level_intro_text = "¡Bienvenido!
 Flechas / WASD: Mover cursor
@@ -71,11 +70,11 @@ position = Vector2(1856, 1024)
 [node name="Prota" parent="PlayerSpawn/LeaderSpawn" index="0" unique_id=176907120 instance=ExtResource("2_xtdsv")]
 position = Vector2(-1216, -704)
 character_name = "Prota"
+is_leader = true
 max_hp = 15
 strength = 2
 defense = 3
 move_range = 8
-is_leader = true
 
 [node name="Spawn1" parent="PlayerSpawn" index="1" unique_id=82971914]
 position = Vector2(704, 1088)

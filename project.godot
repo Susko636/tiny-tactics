@@ -25,7 +25,6 @@ UISoundManager="*uid://cjijys3op7ich"
 [display]
 
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [gui]
 
