@@ -8,6 +8,7 @@ signal match_won
 signal match_lost
 signal phase_changed(phase: StringName)
 signal cursor_hovered_unit(unit: Unit)
+signal unit_recruited(unit_data: Dictionary)
 
 const CELL_SIZE: Vector2 = Vector2(64, 64)
 
@@ -516,3 +517,7 @@ func _cycle_available_unit(step: int) -> void:
 		target_index = posmod(current_index + step, available.size())
 
 	cursor.move_to_cell(available[target_index].grid_coord)
+
+func recruit_npc(npc: Unit) -> void:
+	var data: Dictionary = npc.get_profile_data()
+	unit_recruited.emit(data)

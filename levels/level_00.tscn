@@ -37,12 +37,6 @@ Flechas / WASD: Mover cursor
 1 / , : Seleccionar / Atacar
 2 / . : Cancelar"
 
-[node name="LancerTrigger" type="Node2D" parent="Triggers" parent_id_path=PackedInt32Array(560653938) index="0" unique_id=657870081]
-script = ExtResource("3_eo6r7")
-dialogue_text = "¡Holaa! 
-Tienes que dirigirte al puente que esta al SUR para tu mision"
-trigger_cells = Array[Vector2i]([Vector2i(12, 4)])
-
 [node name="Sprite2D" parent="BackGround" parent_id_path=PackedInt32Array(262050121) index="0" unique_id=1028829592]
 position = Vector2(64, 0)
 
@@ -65,7 +59,7 @@ tile_map_data = PackedByteArray("AAAEAAgACgABAAMAAAAIABIABwABAAMAAAARAAEACQABAAM
 z_index = 6
 
 [node name="LeaderSpawn" parent="PlayerSpawn" index="0" unique_id=303796359]
-position = Vector2(2176, 1280)
+position = Vector2(1408, 832)
 
 [node name="Prota" parent="PlayerSpawn/LeaderSpawn" index="0" unique_id=176907120 instance=ExtResource("2_xtdsv")]
 position = Vector2(-768, -512)
@@ -219,9 +213,16 @@ position = Vector2(1536, 640)
 faction = 2
 
 [node name="Lancer" parent="NPCs" index="1" unique_id=1271492392 instance=ExtResource("19_c7qsg")]
-position = Vector2(1408, 704)
+position = Vector2(768, 256)
 character_name = "Lancero"
 faction = 2
+
+[node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer" index="5" unique_id=657870081]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "¡Holaa! 
+Tienes que dirigirte al puente que esta al SUR para tu mision"
+is_recruit_trigger = true
 
 [node name="Monk" parent="NPCs" index="2" unique_id=450090713 instance=ExtResource("20_54yr4")]
 position = Vector2(1536, 832)

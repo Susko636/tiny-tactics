@@ -16,6 +16,7 @@ var battle_map: BattleMap = null
 var game_ended: bool = false
 var is_defeat: bool = false
 @export var ui_card_info: AudioStream
+var roster: Array[Dictionary] = []
 
 func _ready() -> void:
 
@@ -58,6 +59,21 @@ func load_level(index: int) -> void:
 	battle_map.set_process_unhandled_input(true)
 	battle_map.cursor.is_active = true
 	
+	if current_level_index > 0:
+		_spawn_roster_units(battle_map)
+
+	battle_map.set_process_unhandled_input(false)
+	battle_map.cursor.is_active = false
+
+	if battle_map.victory_condition and "objective_description" in battle_map.victory_condition:
+		var objective: String = battle_map.victory_condition.objective_description
+		if objective != "":
+			phase_banner.show_mission_objective(objective)
+			await phase_banner.banner_finished
+
+	battle_map.set_process_unhandled_input(true)
+	battle_map.cursor.is_active = true
+	
 func _connect_battle_map_signals(map: BattleMap) -> void:
 	
 	map.unit_action_needed.connect(_on_unit_action_needed)
@@ -67,6 +83,7 @@ func _connect_battle_map_signals(map: BattleMap) -> void:
 	map.combat_forecast_cleared.connect(_on_combat_forecast_cleared)
 	map.phase_changed.connect(_on_phase_changed)
 	map.cursor_hovered_unit.connect(_on_cursor_hovered_unit)
+	map.unit_recruited.connect(_on_unit_recruited)
 
 func _on_unit_action_needed(can_attack: bool, menu_pos: Vector2) -> void:
 	
@@ -153,3 +170,42 @@ func _on_pause_restart_requested() -> void:
 
 func _on_pause_main_menu_requested() -> void:
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
+
+func _on_unit_recruited(data: Dictionary) -> void:
+	for member in roster:
+		if member.id == data.id:
+			return
+	
+	roster.append(data)
+
+func _spawn_roster_units(map: BattleMap) -> void:
+	var player_spawn_node = map.get_node_or_null("PlayerSpawn")
+	if !player_spawn_node:
+		return
+
+	# Obtenemos los marcadores Spawn1, Spawn2, etc. (excluyendo a LeaderSpawn y Prota)
+	var spawn_markers: Array = []
+	for child in player_spawn_node.get_children():
+		if child.name.begins_with("Spawn"):
+			spawn_markers.append(child)
+
+	# Instanciamos cada unidad guardada en su marcador correspondiente
+	for i in range(roster.size()):
+		if i >= spawn_markers.size():
+			break
+		
+		var data: Dictionary = roster[i]
+		if !data.has("scene_path") or !ResourceLoader.exists(data.scene_path):
+			continue
+			
+		var packed_scene: PackedScene = load(data.scene_path)
+		var new_unit: Unit = packed_scene.instantiate()
+		
+		# Agregamos la unidad como hija del contenedor PlayerSpawn
+		player_spawn_node.add_child(new_unit)
+		new_unit.apply_profile_data(data)
+		new_unit.global_position = spawn_markers[i].global_position
+
+	# Si tu BattleMap tiene un método para registrar unidades en la grilla al iniciar:
+	if map.has_method("register_units"):
+		map.register_units()
