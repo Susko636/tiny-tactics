@@ -65,10 +65,10 @@ tile_map_data = PackedByteArray("AAAEAAgACgABAAMAAAAIABIABwABAAMAAAARAAEACQABAAM
 z_index = 6
 
 [node name="LeaderSpawn" parent="PlayerSpawn" index="0" unique_id=303796359]
-position = Vector2(1856, 1024)
+position = Vector2(2176, 1280)
 
 [node name="Prota" parent="PlayerSpawn/LeaderSpawn" index="0" unique_id=176907120 instance=ExtResource("2_xtdsv")]
-position = Vector2(-1216, -704)
+position = Vector2(-768, -512)
 character_name = "Prota"
 is_leader = true
 max_hp = 15
@@ -219,17 +219,17 @@ position = Vector2(1536, 640)
 faction = 2
 
 [node name="Lancer" parent="NPCs" index="1" unique_id=1271492392 instance=ExtResource("19_c7qsg")]
-position = Vector2(768, 256)
+position = Vector2(1408, 704)
 character_name = "Lancero"
 faction = 2
 
 [node name="Monk" parent="NPCs" index="2" unique_id=450090713 instance=ExtResource("20_54yr4")]
-position = Vector2(1024, 1088)
+position = Vector2(1536, 832)
 character_name = "Monje"
 faction = 2
 
 [node name="Warrior" parent="NPCs" index="3" unique_id=212906761 instance=ExtResource("21_r07k0")]
-position = Vector2(576, 960)
+position = Vector2(1344, 768)
 character_name = "Guerrero"
 faction = 2
 
