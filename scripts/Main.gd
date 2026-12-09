@@ -11,12 +11,16 @@ extends Node
 @onready var phase_banner: PhaseBanner = $UI_Layer/PhaseBanner
 @onready var pause_menu: PauseMenu = $UI_Layer/PauseMenu
 
+const MAX_TOTAL_ROSTER: int = 8
+const MAX_ACTIVE_ROSTER: int = 6
+
 var current_level_index: int = 0
 var battle_map: BattleMap = null
 var game_ended: bool = false
 var is_defeat: bool = false
 @export var ui_card_info: AudioStream
-var roster: Array[Dictionary] = []
+var total_roster: Array[Dictionary] = []
+var active_roster_ids: Array[String] = []
 
 func _ready() -> void:
 
@@ -46,6 +50,9 @@ func load_level(index: int) -> void:
 	scene_container.add_child(battle_map)
 
 	_connect_battle_map_signals(battle_map)
+	
+	if total_roster.is_empty():
+		_register_initial_leader(battle_map)
 	
 	battle_map.set_process_unhandled_input(false)
 	battle_map.cursor.is_active = false
@@ -172,40 +179,90 @@ func _on_pause_main_menu_requested() -> void:
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 
 func _on_unit_recruited(data: Dictionary) -> void:
-	for member in roster:
-		if member.id == data.id:
-			return
 	
-	roster.append(data)
-
-func _spawn_roster_units(map: BattleMap) -> void:
-	var player_spawn_node = map.get_node_or_null("PlayerSpawn")
-	if !player_spawn_node:
+	if total_roster.size() >= MAX_TOTAL_ROSTER:
 		return
 
-	# Obtenemos los marcadores Spawn1, Spawn2, etc. (excluyendo a LeaderSpawn y Prota)
-	var spawn_markers: Array = []
-	for child in player_spawn_node.get_children():
-		if child.name.begins_with("Spawn"):
-			spawn_markers.append(child)
+	for member in total_roster:
+		if member.id == data.id:
+			return
 
-	# Instanciamos cada unidad guardada en su marcador correspondiente
-	for i in range(roster.size()):
-		if i >= spawn_markers.size():
+	total_roster.append(data)
+	
+	# Si todavía hay lugar en el equipo activo (máximo 6), se auto-asigna
+	if active_roster_ids.size() < MAX_ACTIVE_ROSTER:
+		active_roster_ids.append(data.id)
+
+func _register_initial_leader(map: BattleMap) -> void:
+
+	var prota_node: Unit = map.find_child("Prota", true, false) as Unit
+	if prota_node:
+		var leader_data: Dictionary = prota_node.get_profile_data()
+		total_roster.insert(0, leader_data)
+		active_roster_ids.insert(0, leader_data.id)
+
+func _get_active_roster_data() -> Array[Dictionary]:
+
+	var active_units: Array[Dictionary] = []
+	for unit_id in active_roster_ids:
+		for profile in total_roster:
+			if profile.id == unit_id:
+				active_units.append(profile)
+				break
+	return active_units
+
+
+func _spawn_roster_units(map: BattleMap) -> void:
+
+	var active_units: Array[Dictionary] = _get_active_roster_data()
+	if active_units.is_empty():
+		return
+
+	# 1. Instanciar al Líder en LeaderSpawn
+	var leader_marker: Node2D = map.find_child("LeaderSpawn", true, false) as Node2D
+	if leader_marker:
+		var leader_data: Dictionary = active_units[0]
+		if leader_data.has("scene_path") and ResourceLoader.exists(leader_data.scene_path):
+			var prota_scene: PackedScene = load(leader_data.scene_path)
+			var new_prota: Unit = prota_scene.instantiate()
+			leader_marker.add_child(new_prota)
+			new_prota.apply_profile_data(leader_data)
+			
+			var cell: Vector2i = Grid.world_to_grid(leader_marker.global_position)
+			new_prota.grid_coord = cell
+			new_prota.global_position = Grid.grid_to_world(cell) + Vector2(Grid.CELL_SIZE) / 2.0
+
+	# 2. Marcadores Spawn1, Spawn2, etc.
+	var spawn_markers: Array[Node2D] = []
+	for child in map.find_children("Spawn*", "Node2D", true, false):
+		if child is Node2D:
+			spawn_markers.append(child)
+	
+	spawn_markers.sort_custom(func(a, b): return a.name < b.name)
+
+	# 3. Instanciar los reclutas activos (del índice 1 hasta el cupo máximo de 5)
+	for i in range(1, active_units.size()):
+		var marker_idx: int = i - 1
+		if marker_idx >= spawn_markers.size():
 			break
 		
-		var data: Dictionary = roster[i]
+		var data: Dictionary = active_units[i]
 		if !data.has("scene_path") or !ResourceLoader.exists(data.scene_path):
 			continue
 			
 		var packed_scene: PackedScene = load(data.scene_path)
 		var new_unit: Unit = packed_scene.instantiate()
 		
-		# Agregamos la unidad como hija del contenedor PlayerSpawn
-		player_spawn_node.add_child(new_unit)
+		var marker: Node2D = spawn_markers[marker_idx]
+		marker.add_child(new_unit)
 		new_unit.apply_profile_data(data)
-		new_unit.global_position = spawn_markers[i].global_position
+		
+		var cell: Vector2i = Grid.world_to_grid(marker.global_position)
+		new_unit.grid_coord = cell
+		new_unit.global_position = Grid.grid_to_world(cell) + Vector2(Grid.CELL_SIZE) / 2.0
 
-	# Si tu BattleMap tiene un método para registrar unidades en la grilla al iniciar:
+	# 4. Registrar en la grilla del BattleMap
 	if map.has_method("register_units"):
 		map.register_units()
+	elif map.has_method("_register_units"):
+		map._register_units()

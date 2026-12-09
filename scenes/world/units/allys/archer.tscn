@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://carm5t8pqr3mk" path="res://Assets/Tiny Swords/Units/Blue Units/Archer/Archer_Idle.png" id="3_bkmky"]
 [ext_resource type="AudioStream" uid="uid://cn5k601k3m00e" path="res://Audio/Attacks/arrow_impact.wav" id="3_ui7es"]
 [ext_resource type="Texture2D" uid="uid://d14tp76nvcwfc" path="res://Assets/Tiny Swords/Units/Blue Units/Archer/Archer_Run.png" id="4_5d5jq"]
+[ext_resource type="PackedScene" uid="uid://bgx5opqtptvvv" path="res://scenes/world/units/allys/arrow.tscn" id="8_ui7es"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k4qr6"]
 atlas = ExtResource("2_51frq")
@@ -164,3 +165,6 @@ animation = &"attack"
 frame = 7
 frame_progress = 1.0
 centered = true
+
+[node name="AttackState" parent="StateMachine" parent_id_path=PackedInt32Array(1142180245) index="2" unique_id=301703771]
+projectile_scene = ExtResource("8_ui7es")

@@ -15,6 +15,7 @@ const CELL_CENTER_OFFSET: Vector2 = Vector2(32, 32)
 @export var faction: Faction = Faction.PLAYER
 @export var is_leader: bool = false
 @export var is_healer: bool = false
+@export var is_explosive: bool = false
 
 @export_group("Estadísticas")
 @export var max_hp: int = 10
@@ -33,8 +34,10 @@ const CELL_CENTER_OFFSET: Vector2 = Vector2(32, 32)
 @onready var enemy_sfx: AudioStreamPlayer = get_node_or_null("EnemySfx")
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 @onready var heal_effect_sprite: AnimatedSprite2D = get_node_or_null("HealEffect")
+@onready var explosion_effect_sprite: AnimatedSprite2D = get_node_or_null("ExplosionEffect")
 @onready var state_machine: UnitStateMachine = $StateMachine
 
+var active_projectile: Projectile = null
 var current_hp: int = 10
 var grid_coord: Vector2i = Vector2i.ZERO
 var last_target_world_pos: Vector2 = Vector2.ZERO
@@ -76,16 +79,29 @@ func follow_path(path: Array[Vector2i]) -> void:
 	movement_finished.emit()
 
 func play_attack_animation(target_world_pos: Vector2) -> void:
-	
 	last_target_world_pos = target_world_pos
+	active_projectile = null
 	sprite.flip_h = target_world_pos.x < global_position.x
 
 	state_machine.transition_to(&"attackstate")
 	await sprite.animation_finished
-	_play_sfx(attack_sfx)
-	
+
+	if is_instance_valid(active_projectile):
+		await active_projectile.reached_target
+		active_projectile = null
+
+	if !is_explosive:
+		_play_sfx(attack_sfx)
+
 	state_machine.transition_to(&"idlestate")
 	attack_finished.emit()
+
+func play_explosion_animation() -> void:
+	
+	explosion_effect_sprite.show()
+	explosion_effect_sprite.play(&"explosion")
+	await explosion_effect_sprite.animation_finished
+	explosion_effect_sprite.hide()
 
 func play_heal_animation() -> void:
 	
@@ -187,3 +203,8 @@ func apply_profile_data(data: Dictionary) -> void:
 	max_range = data.max_range
 	is_leader = data.is_leader
 	is_healer = data.is_healer
+
+func self_destruct() -> void:
+	current_hp = 0
+	damage_taken.emit(current_hp)
+	defeated.emit()

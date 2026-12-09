@@ -24,7 +24,7 @@ func _process_enemy_turn(enemy: Unit) -> void:
 		return
 
 	map.cursor.move_to_cell(enemy.grid_coord)
-	await map.get_tree().create_timer(0.3).timeout
+	await map.get_tree().create_timer(0.12).timeout
 
 	var player_units: Array[Unit] = map.get_units_of_faction(Unit.Faction.PLAYER)
 	if player_units.is_empty():
@@ -41,7 +41,7 @@ func _process_enemy_turn(enemy: Unit) -> void:
 
 	if is_instance_valid(enemy):
 		enemy.has_acted = true
-	await map.get_tree().create_timer(0.2).timeout
+	await map.get_tree().create_timer(0.1).timeout
 
 func _find_attack_opportunity(enemy: Unit, reachable: Dictionary, player_units: Array[Unit]) -> Dictionary:
 
@@ -73,42 +73,38 @@ func _perform_enemy_attack(enemy: Unit, target: Unit, destination: Vector2i) -> 
 
 func _perform_enemy_approach(enemy: Unit, reachable: Dictionary, player_units: Array[Unit]) -> void:
 
-	var best_path: Array[Vector2i] = []
-	var min_path_len: int = 999999
+	var closest_player: Unit = null
+	var min_dist: int = 999999
 
 	for player in player_units:
-		var candidate_goals: Array[Vector2i] = [
-			player.grid_coord + Vector2i.UP,
-			player.grid_coord + Vector2i.DOWN,
-			player.grid_coord + Vector2i.LEFT,
-			player.grid_coord + Vector2i.RIGHT
-		]
+		var dist: int = abs(enemy.grid_coord.x - player.grid_coord.x) + abs(enemy.grid_coord.y - player.grid_coord.y)
+		if dist < min_dist:
+			min_dist = dist
+			closest_player = player
 
-		for goal in candidate_goals:
-			if !Grid.is_within_bounds(goal, map.map_size):
-				continue
-			if map.is_cell_blocked_by_physics(goal):
-				continue
-			if map.units_by_cell.has(goal) and map.units_by_cell[goal] != enemy:
-				if map.units_by_cell[goal].faction != enemy.faction:
-					continue
+	if !closest_player:
+		return
 
-			var path: Array[Vector2i] = map.get_path_to_target(enemy.grid_coord, goal, 999, Unit.Faction.ENEMY)
-			if path.size() > 0 and path.size() < min_path_len:
-				min_path_len = path.size()
-				best_path = path
+	var full_path: Array[Vector2i] = map.get_path_to_target(enemy.grid_coord, closest_player.grid_coord, 200, Unit.Faction.ENEMY)
+	
+	if full_path.is_empty():
+		return
 
-	if best_path.is_empty():
+	if full_path.back() == closest_player.grid_coord:
+		full_path.pop_back()
+
+	if full_path.is_empty():
 		return
 
 	var target_cell: Vector2i = enemy.grid_coord
-	for step in best_path:
+	for step in full_path:
 		if reachable.has(step):
-			var is_cell_free: bool = !map.units_by_cell.has(step) or map.units_by_cell[step] == enemy
-			if is_cell_free:
+			var is_free: bool = !map.units_by_cell.has(step) or map.units_by_cell[step] == enemy
+			if is_free:
 				target_cell = step
 
-	await _move_enemy_to_cell(enemy, target_cell)
+	if target_cell != enemy.grid_coord:
+		await _move_enemy_to_cell(enemy, target_cell)
 
 func _move_enemy_to_cell(enemy: Unit, destination: Vector2i) -> void:
 	

@@ -1,17 +1,23 @@
 [gd_scene format=3 uid="uid://bgx5opqtptvvv"]
 
-[ext_resource type="Texture2D" uid="uid://btqdtkoqi7a21" path="res://Assets/Tiny Swords/Units/Blue Units/Archer/Arrow.png" id="1_sbk1w"]
-[ext_resource type="Script" uid="uid://dltx0wvup77gw" path="res://scripts/unitState/Arrow.gd" id="1_ssfcp"]
+[ext_resource type="PackedScene" uid="uid://dq4180te6icym" path="res://scenes/world/units/proyectile.tscn" id="1_ssfcp"]
+[ext_resource type="Texture2D" uid="uid://cktiwd3e8wobh" path="res://Assets/Tiny Swords/Units/Purple Units/Archer/Arrow.png" id="2_8ucca"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ssfcp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_giedc"]
 size = Vector2(43, 12)
 
-[node name="Arrow" type="Area2D" unique_id=342112007]
-script = ExtResource("1_ssfcp")
+[node name="Arrow" unique_id=1689273869 instance=ExtResource("1_ssfcp")]
+speed = 750.0
+arc_height = 16.0
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1942919222]
-texture = ExtResource("1_sbk1w")
+[node name="Sprite2D" type="Sprite2D" parent="." index="0" unique_id=1856948872]
+texture = ExtResource("2_8ucca")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1519945920]
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=540062049]
+sprite_frames = SubResource("SpriteFrames_ssfcp")
+
+[node name="CollisionShape2D" parent="." index="2" unique_id=407225779]
 position = Vector2(-0.5, 0)
 shape = SubResource("RectangleShape2D_giedc")

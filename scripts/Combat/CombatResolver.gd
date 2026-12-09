@@ -7,7 +7,7 @@ class CombatResult:
 	var attacker_died: bool = false
 
 static func execute_combat(attacker: Unit, defender: Unit) -> CombatResult:
-	
+
 	var result: CombatResult = CombatResult.new()
 	
 	if attacker.is_healer:
@@ -15,7 +15,11 @@ static func execute_combat(attacker: Unit, defender: Unit) -> CombatResult:
 		return result
 	
 	result.defender_died = await _apply_strike(attacker, defender)
-	if result.defender_died:
+	if attacker.is_explosive and attacker.max_range == 1:
+		attacker.self_destruct()
+		result.attacker_died = true
+
+	if result.defender_died or result.attacker_died:
 		return result
 	
 	if is_instance_valid(attacker) and is_instance_valid(defender):
@@ -24,6 +28,9 @@ static func execute_combat(attacker: Unit, defender: Unit) -> CombatResult:
 		
 		if distance == defender.max_range and !defender.is_healer:
 			result.attacker_died = await _apply_strike(defender, attacker)
+			if defender.is_explosive and defender.max_range == 1:
+				defender.self_destruct()
+				result.defender_died = true
 	
 	return result
 
@@ -33,6 +40,10 @@ static func _apply_strike(striker: Unit, target: Unit) -> bool:
 		return false
 		
 	await striker.play_attack_animation(target.global_position)
+
+	if striker.is_explosive and striker.max_range > 1:
+		striker._play_sfx(striker.attack_sfx)
+		target.play_explosion_animation()
 	
 	var damage: int = Unit.calculate_damage(striker, target)
 	var is_dead: bool = await target.take_damage(damage)

@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://fl27n8eou3br" path="res://scenes/world/props/rock_water_1.tscn" id="6_cg8v6"]
 [ext_resource type="PackedScene" uid="uid://cfdbks7tcrnwa" path="res://scenes/world/props/rock_water_2.tscn" id="7_j0sdw"]
 [ext_resource type="PackedScene" uid="uid://c4bvenq4v48oa" path="res://scenes/world/units/enemys/goblin_torch.tscn" id="8_j0sdw"]
+[ext_resource type="PackedScene" uid="uid://bp4ktjdt2jgof" path="res://scenes/world/units/enemys/goblin_kamikaze.tscn" id="9_kjd3d"]
+[ext_resource type="PackedScene" uid="uid://caedkn18syp34" path="res://scenes/world/units/enemys/goblin_dynamite.tscn" id="10_qdeet"]
 
 [sub_resource type="Resource" id="Resource_xw3ee"]
 script = ExtResource("2_qdeet")
@@ -35,19 +37,22 @@ tile_map_data = PackedByteArray("AAAmABUAAQAGAAIAAAAmABQAAQAGAAEAAAAmABMAAQAGAAE
 z_index = 6
 
 [node name="LeaderSpawn" parent="PlayerSpawn" index="0" unique_id=303796359]
-position = Vector2(256, 576)
+position = Vector2(320, 576)
 
 [node name="Spawn1" parent="PlayerSpawn" index="1" unique_id=82971914]
-position = Vector2(384, 640)
+position = Vector2(448, 640)
 
 [node name="Spawn2" parent="PlayerSpawn" index="2" unique_id=672092277]
-position = Vector2(4160, 704)
+position = Vector2(448, 704)
 
 [node name="Spawn3" parent="PlayerSpawn" index="3" unique_id=129860690]
 position = Vector2(320, 704)
 
 [node name="Spawn4" parent="PlayerSpawn" index="4" unique_id=2011776180]
-position = Vector2(256, 704)
+position = Vector2(320, 640)
+
+[node name="Spawn5" parent="PlayerSpawn" index="5" unique_id=1421147539]
+position = Vector2(320, 512)
 
 [node name="GoblinHouse" parent="Props/Structures" parent_id_path=PackedInt32Array(2053149053) index="0" unique_id=138457721 instance=ExtResource("2_mllcm")]
 position = Vector2(1920, 1088)
@@ -161,49 +166,55 @@ position = Vector2(1344, 384)
 [node name="Enemys" parent="." index="14" unique_id=219018256]
 z_index = 6
 
-[node name="GoblinTorch" parent="Enemys" index="0" unique_id=2115232808 instance=ExtResource("8_j0sdw")]
+[node name="GoblinKamikaze" parent="Enemys" index="0" unique_id=176907120 instance=ExtResource("9_kjd3d")]
+position = Vector2(832, 448)
+
+[node name="GoblinDynamite" parent="Enemys" index="1" unique_id=1059466204 instance=ExtResource("10_qdeet")]
+position = Vector2(832, 320)
+
+[node name="GoblinTorch" parent="Enemys" index="2" unique_id=2115232808 instance=ExtResource("8_j0sdw")]
 position = Vector2(960, 192)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch2" parent="Enemys" index="1" unique_id=1986178735 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch2" parent="Enemys" index="3" unique_id=1986178735 instance=ExtResource("8_j0sdw")]
 position = Vector2(1920, 576)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch3" parent="Enemys" index="2" unique_id=2105352003 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch3" parent="Enemys" index="4" unique_id=2105352003 instance=ExtResource("8_j0sdw")]
 position = Vector2(1088, 1152)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch4" parent="Enemys" index="3" unique_id=1649263209 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch4" parent="Enemys" index="5" unique_id=1649263209 instance=ExtResource("8_j0sdw")]
 position = Vector2(1920, 1344)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch5" parent="Enemys" index="4" unique_id=2036071283 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch5" parent="Enemys" index="6" unique_id=2036071283 instance=ExtResource("8_j0sdw")]
 position = Vector2(2880, 1280)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch6" parent="Enemys" index="5" unique_id=945161987 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch6" parent="Enemys" index="7" unique_id=945161987 instance=ExtResource("8_j0sdw")]
 position = Vector2(3904, 1280)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch7" parent="Enemys" index="6" unique_id=1618538615 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch7" parent="Enemys" index="8" unique_id=1618538615 instance=ExtResource("8_j0sdw")]
 position = Vector2(4288, 1024)
 character_name = "Gobling"
 faction = 1
 strength = 4
 
-[node name="GoblinTorch8" parent="Enemys" index="7" unique_id=176772256 instance=ExtResource("8_j0sdw")]
+[node name="GoblinTorch8" parent="Enemys" index="9" unique_id=176772256 instance=ExtResource("8_j0sdw")]
 position = Vector2(3648, 576)
 character_name = "Gobling"
 faction = 1

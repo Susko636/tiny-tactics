@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dq4180te6icym"]
+
+[ext_resource type="Script" uid="uid://db67a0rhcdp3q" path="res://scripts/Proyectile.gd" id="1_fiq5t"]
+
+[node name="Proyectile" type="Area2D" unique_id=1689273869]
+script = ExtResource("1_fiq5t")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=540062049]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=407225779]

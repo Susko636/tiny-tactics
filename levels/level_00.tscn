@@ -59,16 +59,19 @@ tile_map_data = PackedByteArray("AAAEAAgACgABAAMAAAAIABIABwABAAMAAAARAAEACQABAAM
 z_index = 6
 
 [node name="LeaderSpawn" parent="PlayerSpawn" index="0" unique_id=303796359]
-position = Vector2(1408, 832)
+position = Vector2(1664, 1024)
 
 [node name="Prota" parent="PlayerSpawn/LeaderSpawn" index="0" unique_id=176907120 instance=ExtResource("2_xtdsv")]
-position = Vector2(-768, -512)
 character_name = "Prota"
+faction = null
 is_leader = true
+is_healer = null
 max_hp = 15
 strength = 2
 defense = 3
 move_range = 8
+min_range = null
+max_range = null
 
 [node name="Spawn1" parent="PlayerSpawn" index="1" unique_id=82971914]
 position = Vector2(704, 1088)
@@ -210,12 +213,29 @@ z_index = 6
 
 [node name="Archer" parent="NPCs" index="0" unique_id=2089029622 instance=ExtResource("18_s06em")]
 position = Vector2(1536, 640)
+character_name = null
 faction = 2
+is_leader = null
+is_healer = null
+max_hp = null
+strength = null
+defense = null
+move_range = null
+min_range = null
+max_range = null
 
 [node name="Lancer" parent="NPCs" index="1" unique_id=1271492392 instance=ExtResource("19_c7qsg")]
-position = Vector2(768, 256)
+position = Vector2(1792, 960)
 character_name = "Lancero"
 faction = 2
+is_leader = null
+is_healer = null
+max_hp = null
+strength = null
+defense = null
+move_range = null
+min_range = null
+max_range = null
 
 [node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer" index="5" unique_id=657870081]
 position = Vector2(-768, -256)
@@ -228,11 +248,27 @@ is_recruit_trigger = true
 position = Vector2(1536, 832)
 character_name = "Monje"
 faction = 2
+is_leader = null
+is_healer = null
+max_hp = null
+strength = null
+defense = null
+move_range = null
+min_range = null
+max_range = null
 
 [node name="Warrior" parent="NPCs" index="3" unique_id=212906761 instance=ExtResource("21_r07k0")]
 position = Vector2(1344, 768)
 character_name = "Guerrero"
 faction = 2
+is_leader = null
+is_healer = null
+max_hp = null
+strength = null
+defense = null
+move_range = null
+min_range = null
+max_range = null
 
 [node name="Enemys" parent="." index="14" unique_id=219018256]
 z_index = 6

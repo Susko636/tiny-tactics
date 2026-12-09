@@ -1,0 +1,143 @@
+[gd_scene format=3 uid="uid://bp4ktjdt2jgof"]
+
+[ext_resource type="PackedScene" uid="uid://vh216qpxc3sx" path="res://scenes/world/units/unit.tscn" id="1_ee822"]
+[ext_resource type="Texture2D" uid="uid://ew6wclw7u4mo" path="res://Assets/Tiny Swords/Enemys/Goblings/Barrel/Blue/Barrel_Blue.png" id="2_dqlds"]
+[ext_resource type="AudioStream" uid="uid://c54syvtbou12j" path="res://Audio/Units/goblin_hit.wav" id="2_exmt0"]
+[ext_resource type="AudioStream" uid="uid://l0ks5id0ktt4" path="res://Audio/Attacks/dynamite.wav" id="3_fvknh"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_exmt0"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(256, 640, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvknh"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(128, 640, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7n2wq"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(0, 640, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fpsuo"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(0, 256, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gp702"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(0, 384, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3s67u"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(128, 384, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hnoyc"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(256, 384, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofn0p"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(384, 384, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvd4s"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(512, 384, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2hbhc"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(640, 384, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n10vb"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(0, 512, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d487d"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(128, 512, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a7nrb"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(256, 512, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0kq6"]
+atlas = ExtResource("2_dqlds")
+region = Rect2(0, 512, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ga042"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_exmt0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fvknh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7n2wq")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fpsuo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gp702")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3s67u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hnoyc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ofn0p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tvd4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2hbhc")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n10vb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d487d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a7nrb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0kq6")
+}],
+"loop": 0,
+"name": &"walk",
+"speed": 4.0
+}]
+
+[node name="GoblinKamikaze" unique_id=176907120 instance=ExtResource("1_ee822")]
+character_name = "Kamikaze"
+faction = 1
+is_explosive = true
+max_hp = 8
+strength = 10
+move_range = 5
+hit_sfx = ExtResource("2_exmt0")
+attack_sfx = ExtResource("3_fvknh")
+
+[node name="AnimatedSprite2D" parent="." index="0" unique_id=530722957]
+position = Vector2(-65, -97)
+sprite_frames = SubResource("SpriteFrames_ga042")
+animation = &"walk"
+autoplay = "idle"
+frame = 3
+frame_progress = 1.0
+
+[node name="AttackState" parent="StateMachine" parent_id_path=PackedInt32Array(1142180245) index="2" unique_id=301703771]
+launch_frame = 1

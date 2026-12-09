@@ -137,6 +137,11 @@ func _on_cursor_cell_changed(new_cell: Vector2i) -> void:
 	var hovered_unit: Unit = get_unit_at_cell(new_cell)
 	cursor_hovered_unit.emit(hovered_unit)
 
+	if is_instance_valid(hovered_unit) and hovered_unit.faction == Unit.Faction.ENEMY:
+		show_enemy_threat_range(hovered_unit)
+	else:
+		clear_enemy_threat_range()
+
 	if current_state:
 		current_state.on_cursor_cell_changed(new_cell)
 
@@ -316,49 +321,64 @@ func get_reachable_cells(start: Vector2i, max_range: int, faction: Unit.Faction 
 
 func get_path_to_target(start: Vector2i, target: Vector2i, max_range: int = 0, faction: Unit.Faction = Unit.Faction.PLAYER) -> Array[Vector2i]:
 
-	var range_limit: int = max_range if max_range > 0 else (selected_unit.move_range if selected_unit else 99)
-	var visited: Dictionary = {}
+	var range_limit: int = max_range if max_range > 0 else (map_size.x + map_size.y)
 	var came_from: Dictionary = {}
-	var queue: Array = []
-
-	queue.append([start, range_limit])
-	visited[start] = range_limit
+	var cost_so_far: Dictionary = {}
+	
+	cost_so_far[start] = 0
+	
+	var open_set: Array = []
+	open_set.append([0, start])
 
 	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+	var end_cell: Vector2i = start
+	var min_h: int = abs(start.x - target.x) + abs(start.y - target.y)
 
-	while queue.size() > 0:
-		var current = queue.pop_front()
-		var current_cell: Vector2i = current[0]
-		var moves_left: int = current[1]
+	while open_set.size() > 0:
+		open_set.sort_custom(func(a, b): return a[0] < b[0])
+		var current: Vector2i = open_set.pop_front()[1]
+		var current_cost: int = cost_so_far[current]
 
-		if current_cell == target:
+		if current == target:
+			end_cell = target
 			break
-		if moves_left <= 0:
+
+		var h_curr: int = abs(current.x - target.x) + abs(current.y - target.y)
+		if h_curr < min_h:
+			min_h = h_curr
+			end_cell = current
+
+		if current_cost >= range_limit:
 			continue
 
 		for dir in directions:
-			var neighbor: Vector2i = current_cell + dir
+			var neighbor: Vector2i = current + dir
 
 			if !Grid.is_within_bounds(neighbor, map_size):
 				continue
 			if is_cell_blocked_by_physics(neighbor):
 				continue
-			if _is_edge_blocked(current_cell, neighbor):
+			if _is_edge_blocked(current, neighbor):
 				continue
 
-			if units_by_cell.has(neighbor):
+			if units_by_cell.has(neighbor) and neighbor != target:
 				var occupier: Unit = units_by_cell[neighbor]
 				if is_instance_valid(occupier) and occupier.faction != faction:
 					continue
 
-			var remaining: int = moves_left - 1
-			if !visited.has(neighbor) or remaining > visited[neighbor]:
-				visited[neighbor] = remaining
-				came_from[neighbor] = current_cell
-				queue.append([neighbor, remaining])
+			var new_cost: int = current_cost + 1
+			if !cost_so_far.has(neighbor) or new_cost < cost_so_far[neighbor]:
+				cost_so_far[neighbor] = new_cost
+				var h: int = abs(neighbor.x - target.x) + abs(neighbor.y - target.y)
+				var priority: int = new_cost + h
+				open_set.append([priority, neighbor])
+				came_from[neighbor] = current
+
+	if end_cell == start:
+		return []
 
 	var path: Array[Vector2i] = []
-	var curr: Vector2i = target
+	var curr: Vector2i = end_cell
 	while curr != start:
 		path.append(curr)
 		if !came_from.has(curr):
@@ -429,6 +449,9 @@ func change_map_state(state_name: StringName) -> void:
 		return
 	if current_state:
 		current_state.exit()
+	
+	overlay_layer.clear()
+	
 	current_state = states[state_name]
 	current_state.enter()
 
@@ -521,3 +544,20 @@ func _cycle_available_unit(step: int) -> void:
 func recruit_npc(npc: Unit) -> void:
 	var data: Dictionary = npc.get_profile_data()
 	unit_recruited.emit(data)
+
+func show_enemy_threat_range(enemy: Unit) -> void:
+	# Solo mostramos el rango si estamos en el estado idle y no hay nadie seleccionado
+	if current_state != states.get(&"idle") or selected_unit != null:
+		return
+	
+	# Calculamos el rango de movimiento del enemigo
+	var cells_dict: Dictionary = get_reachable_cells(enemy.grid_coord, enemy.move_range, enemy.faction)
+	var cells: Array = cells_dict.keys()
+	
+	# Pintamos el overlay en color rojo semi-transparente
+	draw_overlay(cells, Color(0.9, 0.2, 0.2, 0.6))
+
+func clear_enemy_threat_range() -> void:
+	# Solo limpiamos si estamos en idle y no hay una unidad aliada mostrando su propio overlay
+	if current_state == states.get(&"idle") and selected_unit == null:
+		overlay_layer.clear()

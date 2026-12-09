@@ -1,0 +1,184 @@
+[gd_scene format=3 uid="uid://caedkn18syp34"]
+
+[ext_resource type="PackedScene" uid="uid://vh216qpxc3sx" path="res://scenes/world/units/unit.tscn" id="1_e3c8h"]
+[ext_resource type="Texture2D" uid="uid://yotwu5ro7u8d" path="res://Assets/Tiny Swords/Enemys/Goblings/TNT/Blue/TNT_Blue.png" id="2_7awji"]
+[ext_resource type="AudioStream" uid="uid://c54syvtbou12j" path="res://Audio/Units/goblin_hit.wav" id="2_ns5he"]
+[ext_resource type="AudioStream" uid="uid://coejvobs2go6j" path="res://Audio/Attacks/sfx_throw.wav" id="3_cd5oj"]
+[ext_resource type="AudioStream" uid="uid://l0ks5id0ktt4" path="res://Audio/Attacks/dynamite.wav" id="4_ao7xs"]
+[ext_resource type="PackedScene" uid="uid://bls07bbpyouvg" path="res://scenes/world/units/enemys/dynamite.tscn" id="6_cd5oj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f0ls3"]
+atlas = ExtResource("2_7awji")
+region = Rect2(0, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3kfbn"]
+atlas = ExtResource("2_7awji")
+region = Rect2(192, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ns5he"]
+atlas = ExtResource("2_7awji")
+region = Rect2(384, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cd5oj"]
+atlas = ExtResource("2_7awji")
+region = Rect2(576, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ao7xs"]
+atlas = ExtResource("2_7awji")
+region = Rect2(768, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fah3"]
+atlas = ExtResource("2_7awji")
+region = Rect2(960, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m7qks"]
+atlas = ExtResource("2_7awji")
+region = Rect2(1152, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jeolc"]
+atlas = ExtResource("2_7awji")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ff164"]
+atlas = ExtResource("2_7awji")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kr4hy"]
+atlas = ExtResource("2_7awji")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a237t"]
+atlas = ExtResource("2_7awji")
+region = Rect2(576, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_so0yy"]
+atlas = ExtResource("2_7awji")
+region = Rect2(768, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ne0kj"]
+atlas = ExtResource("2_7awji")
+region = Rect2(960, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2k8g"]
+atlas = ExtResource("2_7awji")
+region = Rect2(0, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aav5s"]
+atlas = ExtResource("2_7awji")
+region = Rect2(192, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s5bxs"]
+atlas = ExtResource("2_7awji")
+region = Rect2(384, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dabwj"]
+atlas = ExtResource("2_7awji")
+region = Rect2(576, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dvopn"]
+atlas = ExtResource("2_7awji")
+region = Rect2(768, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7o3e"]
+atlas = ExtResource("2_7awji")
+region = Rect2(960, 192, 192, 192)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7awji"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f0ls3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3kfbn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ns5he")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cd5oj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ao7xs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fah3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m7qks")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jeolc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ff164")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kr4hy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a237t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_so0yy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ne0kj")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2k8g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aav5s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s5bxs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dabwj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dvopn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t7o3e")
+}],
+"loop": 0,
+"name": &"walk",
+"speed": 6.0
+}]
+
+[node name="GoblinDynamite" unique_id=176907120 instance=ExtResource("1_e3c8h")]
+character_name = "Dynamiter"
+faction = 1
+is_explosive = true
+strength = 6
+defense = 3
+move_range = 4
+min_range = 3
+max_range = 3
+hit_sfx = ExtResource("2_ns5he")
+attack_sfx = ExtResource("3_cd5oj")
+throw_sfx = ExtResource("4_ao7xs")
+
+[node name="AnimatedSprite2D" parent="." index="0" unique_id=530722957]
+position = Vector2(-93, -129)
+sprite_frames = SubResource("SpriteFrames_7awji")
+animation = &"attack"
+autoplay = "idle"
+frame = 6
+frame_progress = 1.0
+
+[node name="AttackState" parent="StateMachine" parent_id_path=PackedInt32Array(1142180245) index="2" unique_id=301703771]
+projectile_scene = ExtResource("6_cd5oj")
+launch_frame = 3

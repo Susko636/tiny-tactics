@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://bls07bbpyouvg"]
+
+[ext_resource type="PackedScene" uid="uid://dq4180te6icym" path="res://scenes/world/units/proyectile.tscn" id="1_n1rlh"]
+[ext_resource type="Texture2D" uid="uid://b4gdaug5wq427" path="res://Assets/Tiny Swords/Enemys/Goblings/TNT/Dynamite/Dynamite.png" id="2_ehaky"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qlwec"]
+atlas = ExtResource("2_ehaky")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4vyhl"]
+atlas = ExtResource("2_ehaky")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w30vi"]
+atlas = ExtResource("2_ehaky")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rj3iv"]
+atlas = ExtResource("2_ehaky")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cley0"]
+atlas = ExtResource("2_ehaky")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k0gru"]
+atlas = ExtResource("2_ehaky")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_y7p7t"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qlwec")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4vyhl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w30vi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rj3iv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cley0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k0gru")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 6.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8lcyb"]
+radius = 23.021729
+
+[node name="Dynamite" unique_id=1689273869 instance=ExtResource("1_n1rlh")]
+arc_height = 45.0
+points_to_target = false
+spin_speed = 600.0
+triggers_explosion = true
+
+[node name="AnimatedSprite2D" parent="." index="0" unique_id=540062049]
+sprite_frames = SubResource("SpriteFrames_y7p7t")
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=407225779]
+shape = SubResource("CircleShape2D_8lcyb")
