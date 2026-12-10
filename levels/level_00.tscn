@@ -213,16 +213,15 @@ z_index = 6
 
 [node name="Archer" parent="NPCs" index="0" unique_id=2089029622 instance=ExtResource("18_s06em")]
 position = Vector2(1536, 640)
-character_name = null
+character_name = "Arquero"
 faction = 2
 is_leader = null
 is_healer = null
-max_hp = null
-strength = null
-defense = null
-move_range = null
-min_range = null
-max_range = null
+max_hp = 12
+strength = 3
+move_range = 4
+min_range = 3
+max_range = 3
 
 [node name="Lancer" parent="NPCs" index="1" unique_id=1271492392 instance=ExtResource("19_c7qsg")]
 position = Vector2(1792, 960)
@@ -230,12 +229,11 @@ character_name = "Lancero"
 faction = 2
 is_leader = null
 is_healer = null
-max_hp = null
-strength = null
-defense = null
-move_range = null
-min_range = null
-max_range = null
+max_hp = 15
+defense = 3
+move_range = 5
+min_range = 2
+max_range = 2
 
 [node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer" index="5" unique_id=657870081]
 position = Vector2(-768, -256)
@@ -249,13 +247,12 @@ position = Vector2(1536, 832)
 character_name = "Monje"
 faction = 2
 is_leader = null
-is_healer = null
-max_hp = null
-strength = null
-defense = null
-move_range = null
-min_range = null
-max_range = null
+is_healer = true
+max_hp = 12
+strength = 3
+move_range = 4
+min_range = 2
+max_range = 2
 
 [node name="Warrior" parent="NPCs" index="3" unique_id=212906761 instance=ExtResource("21_r07k0")]
 position = Vector2(1344, 768)
@@ -263,12 +260,10 @@ character_name = "Guerrero"
 faction = 2
 is_leader = null
 is_healer = null
-max_hp = null
-strength = null
-defense = null
-move_range = null
-min_range = null
-max_range = null
+max_hp = 20
+strength = 4
+defense = 5
+move_range = 5
 
 [node name="Enemys" parent="." index="14" unique_id=219018256]
 z_index = 6

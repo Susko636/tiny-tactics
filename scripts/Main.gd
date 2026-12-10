@@ -10,10 +10,12 @@ extends Node
 @onready var speech_bubble: SpeechBubble = $UI_Layer/SpeechBubble
 @onready var phase_banner: PhaseBanner = $UI_Layer/PhaseBanner
 @onready var pause_menu: PauseMenu = $UI_Layer/PauseMenu
+@onready var rooster_ui: RoosterUI = $UI_Layer/Rooster
 
 const MAX_TOTAL_ROSTER: int = 8
 const MAX_ACTIVE_ROSTER: int = 6
 
+var next_mission_index: int = 1
 var current_level_index: int = 0
 var battle_map: BattleMap = null
 var game_ended: bool = false
@@ -26,6 +28,8 @@ func _ready() -> void:
 
 	action_menu.action_selected.connect(_on_action_selected)
 	action_menu.cancelled.connect(_on_action_cancelled)
+	rooster_ui.confirmed.connect(_on_rooster_confirmed)
+	rooster_ui.cancelled.connect(_on_rooster_cancelled)
 
 	if scene_container.has_node("BattleMap"):
 		scene_container.get_node("BattleMap").queue_free()
@@ -37,7 +41,6 @@ func _ready() -> void:
 	load_level(current_level_index)
 
 func load_level(index: int) -> void:
-	
 	if index < 0 or index >= level_scenes.size():
 		return
 
@@ -53,20 +56,9 @@ func load_level(index: int) -> void:
 	
 	if total_roster.is_empty():
 		_register_initial_leader(battle_map)
-	
-	battle_map.set_process_unhandled_input(false)
-	battle_map.cursor.is_active = false
-
-	if battle_map.victory_condition and "objective_description" in battle_map.victory_condition:
-		var objective: String = battle_map.victory_condition.objective_description
-		if objective != "":
-			phase_banner.show_mission_objective(objective)
-			await phase_banner.banner_finished
-
-	battle_map.set_process_unhandled_input(true)
-	battle_map.cursor.is_active = true
-	
-	if current_level_index > 0:
+	elif current_level_index == 0:
+		_cleanup_already_recruited_npcs(battle_map)
+	else:
 		_spawn_roster_units(battle_map)
 
 	battle_map.set_process_unhandled_input(false)
@@ -80,6 +72,19 @@ func load_level(index: int) -> void:
 
 	battle_map.set_process_unhandled_input(true)
 	battle_map.cursor.is_active = true
+
+func _cleanup_already_recruited_npcs(map: BattleMap) -> void:
+	var npcs_container := map.get_node_or_null("NPCs")
+	if not npcs_container:
+		return
+	var recruited_ids: Array[String] = []
+	for member in total_roster:
+		recruited_ids.append(member.get("id", ""))
+	
+	for node in npcs_container.get_children():
+		if node is Unit and node.get_profile_data().get("id", "") in recruited_ids:
+			map.units_by_cell.erase(node.grid_coord)
+			node.queue_free()
 	
 func _connect_battle_map_signals(map: BattleMap) -> void:
 	
@@ -138,19 +143,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 
 func _on_match_won() -> void:
-	
+
 	unit_info_card.clear()
 	if is_instance_valid(battle_map) and battle_map.cursor:
 		battle_map.cursor.is_active = false
 	battle_map.set_process_unhandled_input(false)
 
-	var next_index: int = current_level_index + 1
-	if next_index < level_scenes.size():
-		unit_info_card.clear()
-		await phase_banner.show_temporary_banner("¡NIVEL SUPERADO!", true, 1.5)
-		load_level(next_index)
+	# Si estamos en el Nivel 0 y llegamos al puente -> Abrir selección de escuadrón
+	if current_level_index == 0:
+		if next_mission_index < level_scenes.size():
+			_set_map_input_enabled(false)
+			rooster_ui.open(total_roster, active_roster_ids, MAX_ACTIVE_ROSTER)
+		else:
+			game_ended = true
+			phase_banner.show_end_game_banner("¡CAMPAÑA TERMINADA!", true)
+		return
+
+	# Si ganamos una misión (Nivel 1, 2, etc.) -> Volver al Nivel 0
+	next_mission_index = current_level_index + 1
+	await phase_banner.show_temporary_banner("¡NIVEL SUPERADO!", true, 1.5)
+	if next_mission_index < level_scenes.size():
+		load_level(0)
 	else:
-		unit_info_card.clear()
 		game_ended = true
 		phase_banner.show_end_game_banner("¡CAMPAÑA TERMINADA!", true)
 
@@ -188,10 +202,6 @@ func _on_unit_recruited(data: Dictionary) -> void:
 			return
 
 	total_roster.append(data)
-	
-	# Si todavía hay lugar en el equipo activo (máximo 6), se auto-asigna
-	if active_roster_ids.size() < MAX_ACTIVE_ROSTER:
-		active_roster_ids.append(data.id)
 
 func _register_initial_leader(map: BattleMap) -> void:
 
@@ -266,3 +276,27 @@ func _spawn_roster_units(map: BattleMap) -> void:
 		map.register_units()
 	elif map.has_method("_register_units"):
 		map._register_units()
+
+func _on_rooster_confirmed(selected_ids: Array[String]) -> void:
+	active_roster_ids = selected_ids
+	load_level(next_mission_index)
+
+func _on_rooster_cancelled() -> void:
+
+	_set_map_input_enabled(true)
+	if is_instance_valid(battle_map):
+		battle_map.change_map_state(&"idle")
+		battle_map.cursor.is_active = true
+		battle_map.set_process_unhandled_input(true)
+
+func _set_map_input_enabled(enabled: bool) -> void:
+	
+	if not is_instance_valid(battle_map):
+		return
+	battle_map.set_process_input(enabled)
+	battle_map.set_process_unhandled_input(enabled)
+	if battle_map.cursor:
+		battle_map.cursor.is_active = enabled
+		battle_map.cursor.set_process(enabled)
+		battle_map.cursor.set_process_input(enabled)
+		battle_map.cursor.set_process_unhandled_input(enabled)
