@@ -175,6 +175,7 @@ animations = [{
 [node name="Monk" unique_id=176907120 instance=ExtResource("1_xvfrw")]
 character_name = "Monje"
 is_healer = true
+defense = 3
 move_range = 4
 min_range = 2
 max_range = 2
