@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cocd5c1jfcbda"]
+
+[ext_resource type="Texture2D" uid="uid://cp565arru3tav" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/SmallRedRoundButton_Regular.png" id="1_bmwmh"]
+[ext_resource type="Texture2D" uid="uid://cunmx8krmlwbc" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/SmallRedRoundButton_Pressed.png" id="2_chqwi"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_r2ur6"]
+texture = ExtResource("1_bmwmh")
+expand_margin_left = 100.0
+expand_margin_top = 70.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wpdxl"]
+texture = ExtResource("2_chqwi")
+expand_margin_left = 100.0
+expand_margin_top = 70.0
+
+[node name="CancelButton" type="Button" unique_id=1514922031]
+theme_override_styles/normal = SubResource("StyleBoxTexture_r2ur6")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_wpdxl")

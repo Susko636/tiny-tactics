@@ -200,6 +200,11 @@ animations = [{
 }]
 
 [node name="Warrior" unique_id=176907120 instance=ExtResource("1_6htbe")]
+character_name = "Guerrero"
+max_hp = 20
+strength = 6
+defense = 8
+move_range = 4
 hit_sfx = ExtResource("2_1dcyt")
 attack_sfx = ExtResource("2_rjnw5")
 

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://cwaqprcfn7161" path="res://scenes/world/structures/archery.tscn" id="8_cy64r"]
 [ext_resource type="PackedScene" uid="uid://dsh87vxwp7q7f" path="res://scenes/world/structures/house1.tscn" id="9_bfmws"]
 [ext_resource type="PackedScene" uid="uid://crjgo2ymna3kn" path="res://scenes/world/structures/house3.tscn" id="10_46swt"]
+[ext_resource type="Script" uid="uid://cmpgaa3t0mfco" path="res://scripts/Interactables/BuildingRecruitTrigger.gd" id="10_lybht"]
 [ext_resource type="PackedScene" uid="uid://bcw1j2ydlkk4g" path="res://scenes/world/structures/house2.tscn" id="11_5s01l"]
 [ext_resource type="PackedScene" uid="uid://clroswe6r5yct" path="res://scenes/world/props/tree_1.tscn" id="12_75p64"]
 [ext_resource type="PackedScene" uid="uid://boj6qy461wex0" path="res://scenes/world/props/tree_2.tscn" id="13_7f3ag"]
@@ -27,15 +28,11 @@
 [sub_resource type="Resource" id="Resource_3qbue"]
 script = ExtResource("2_lybht")
 target_spot = Vector2i(29, 16)
-objective_description = "Salir al puente"
+objective_description = "Sal a la Aventura"
 metadata/_custom_type_script = "uid://dccrjer0atyib"
 
 [node name="Level_00" unique_id=953501615 instance=ExtResource("1_yi81j")]
 victory_condition = SubResource("Resource_3qbue")
-level_intro_text = "¡Bienvenido!
-Flechas / WASD: Mover cursor
-1 / , : Seleccionar / Atacar
-2 / . : Cancelar"
 
 [node name="Sprite2D" parent="BackGround" parent_id_path=PackedInt32Array(262050121) index="0" unique_id=1028829592]
 position = Vector2(64, 0)
@@ -59,19 +56,9 @@ tile_map_data = PackedByteArray("AAAEAAgACgABAAMAAAAIABIABwABAAMAAAARAAEACQABAAM
 z_index = 6
 
 [node name="LeaderSpawn" parent="PlayerSpawn" index="0" unique_id=303796359]
-position = Vector2(1664, 1024)
+position = Vector2(576, 320)
 
 [node name="Prota" parent="PlayerSpawn/LeaderSpawn" index="0" unique_id=176907120 instance=ExtResource("2_xtdsv")]
-character_name = "Prota"
-faction = null
-is_leader = true
-is_healer = null
-max_hp = 15
-strength = 2
-defense = 3
-move_range = 8
-min_range = null
-max_range = null
 
 [node name="Spawn1" parent="PlayerSpawn" index="1" unique_id=82971914]
 position = Vector2(704, 1088)
@@ -103,6 +90,15 @@ position = Vector2(320, 960)
 
 [node name="Archery" parent="Props/Structures" parent_id_path=PackedInt32Array(2053149053) index="5" unique_id=1679983614 instance=ExtResource("8_cy64r")]
 position = Vector2(1216, 128)
+
+[node name="BuildingRecruitTrigger" type="Node2D" parent="Props/Structures/Archery" index="2" unique_id=1832759611]
+position = Vector2(0, 64)
+script = ExtResource("10_lybht")
+recruit_scene = ExtResource("18_s06em")
+recruit_dialogue = "¡Un arquero esta listo para unirse a tu escuadron!"
+cooldown_dialogue = "Ya reclutaste un arquero. Supera otra mision para entrenar uno nuevo."
+full_roster_dialogue = "Tu escuadron ya alcanzo el maximo de reclutas."
+metadata/_custom_type_script = "uid://cmpgaa3t0mfco"
 
 [node name="Tower2" parent="Props/Structures" parent_id_path=PackedInt32Array(2053149053) index="6" unique_id=443317403 instance=ExtResource("5_eo6r7")]
 position = Vector2(1536, 704)
@@ -215,55 +211,145 @@ z_index = 6
 position = Vector2(1536, 640)
 character_name = "Arquero"
 faction = 2
-is_leader = null
-is_healer = null
-max_hp = 12
-strength = 3
-move_range = 4
-min_range = 3
-max_range = 3
 
-[node name="Lancer" parent="NPCs" index="1" unique_id=1271492392 instance=ExtResource("19_c7qsg")]
-position = Vector2(1792, 960)
+[node name="ArcherTrigger" type="Node2D" parent="NPCs/Archer" index="6" unique_id=1434156167]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "¡Que tal! 
+En el edificio de arquerias podrias pedir ayudar a alguno de mis compañeros"
+
+[node name="Archer2" parent="NPCs" index="1" unique_id=661439448 instance=ExtResource("18_s06em")]
+position = Vector2(1088, 192)
+character_name = "Arquero"
+faction = 2
+required_missions_cleared = 1
+
+[node name="ArcherTrigger" type="Node2D" parent="NPCs/Archer2" index="6" unique_id=859904858]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Cuida de mis compañeros"
+
+[node name="Lancer" parent="NPCs" index="2" unique_id=1271492392 instance=ExtResource("19_c7qsg")]
+position = Vector2(768, 256)
 character_name = "Lancero"
 faction = 2
-is_leader = null
-is_healer = null
-max_hp = 15
-defense = 3
-move_range = 5
-min_range = 2
-max_range = 2
 
 [node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer" index="5" unique_id=657870081]
 position = Vector2(-768, -256)
 script = ExtResource("3_eo6r7")
 dialogue_text = "¡Holaa! 
-Tienes que dirigirte al puente que esta al SUR para tu mision"
+Recuerda hablar con la gente de la aldea, quiza alguno se una a tu causa."
+
+[node name="Lancer2" parent="NPCs" index="3" unique_id=1292005562 instance=ExtResource("19_c7qsg")]
+position = Vector2(1728, 960)
+character_name = "Lancero"
+faction = 2
+
+[node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer2" index="5" unique_id=936721033]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Espera, te acompañare en un aventura."
 is_recruit_trigger = true
 
-[node name="Monk" parent="NPCs" index="2" unique_id=450090713 instance=ExtResource("20_54yr4")]
-position = Vector2(1536, 832)
+[node name="Lancer3" parent="NPCs" index="4" unique_id=520702242 instance=ExtResource("19_c7qsg")]
+position = Vector2(1280, 1280)
+character_name = "Lancero"
+faction = 2
+required_missions_cleared = 2
+
+[node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer3" index="5" unique_id=1283020189]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Bien hecho en esa mision"
+
+[node name="Lancer4" parent="NPCs" index="5" unique_id=127417040 instance=ExtResource("19_c7qsg")]
+position = Vector2(1152, 1280)
+character_name = "Lancero"
+faction = 2
+required_missions_cleared = 1
+
+[node name="LancerTrigger" type="Node2D" parent="NPCs/Lancer4" index="5" unique_id=1389283673]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Con gusto me sumare a tu equipo."
+is_recruit_trigger = true
+
+[node name="Monk" parent="NPCs" index="6" unique_id=450090713 instance=ExtResource("20_54yr4")]
+position = Vector2(1088, 1088)
 character_name = "Monje"
 faction = 2
-is_leader = null
-is_healer = true
-max_hp = 12
-strength = 3
-move_range = 4
-min_range = 2
-max_range = 2
 
-[node name="Warrior" parent="NPCs" index="3" unique_id=212906761 instance=ExtResource("21_r07k0")]
-position = Vector2(1344, 768)
+[node name="MonkTrigger" type="Node2D" parent="NPCs/Monk" index="6" unique_id=1505892694]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Aún no puedo abandonar la iglesia, quiza en otro momento"
+
+[node name="Monk2" parent="NPCs" index="7" unique_id=276304584 instance=ExtResource("20_54yr4")]
+position = Vector2(960, 1088)
+character_name = "Monje"
+faction = 2
+required_missions_cleared = 1
+
+[node name="MonkTrigger" type="Node2D" parent="NPCs/Monk2" index="6" unique_id=1279368585]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Yo curare a tus unidades"
+is_recruit_trigger = true
+
+[node name="Warrior" parent="NPCs" index="8" unique_id=212906761 instance=ExtResource("21_r07k0")]
+position = Vector2(832, 640)
 character_name = "Guerrero"
 faction = 2
-is_leader = null
-is_healer = null
-max_hp = 20
-strength = 4
-defense = 5
-move_range = 5
+
+[node name="WarriorTrigger" type="Node2D" parent="NPCs/Warrior" index="6" unique_id=1655857633]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Con gusto enviare a  2 de mis unidades contigo. Habla con los 2 Soldados que estan debajo"
+
+[node name="Warrior4" parent="NPCs" index="9" unique_id=1877218993 instance=ExtResource("21_r07k0")]
+position = Vector2(1408, 896)
+character_name = "Guerrero"
+faction = 2
+required_missions_cleared = 1
+
+[node name="WarriorTrigger" type="Node2D" parent="NPCs/Warrior4" index="6" unique_id=1802699618]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Necesito un descanso"
+
+[node name="Warrior5" parent="NPCs" index="10" unique_id=1790887945 instance=ExtResource("21_r07k0")]
+position = Vector2(1344, 448)
+character_name = "Guerrero"
+faction = 2
+required_missions_cleared = 2
+
+[node name="WarriorTrigger" type="Node2D" parent="NPCs/Warrior5" index="6" unique_id=749967901]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Tengo ganas de una aventura"
+is_recruit_trigger = true
+
+[node name="Warrior2" parent="NPCs" index="11" unique_id=2112996916 instance=ExtResource("21_r07k0")]
+position = Vector2(640, 1152)
+character_name = "Guerrero"
+faction = 2
+
+[node name="WarriorTrigger" type="Node2D" parent="NPCs/Warrior2" index="6" unique_id=1242228685]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Listo para el combate."
+is_recruit_trigger = true
+
+[node name="Warrior3" parent="NPCs" index="12" unique_id=1093420135 instance=ExtResource("21_r07k0")]
+position = Vector2(704, 1024)
+character_name = "Guerrero"
+faction = 2
+
+[node name="WarriorTrigger" type="Node2D" parent="NPCs/Warrior3" index="6" unique_id=1585812318]
+position = Vector2(-768, -256)
+script = ExtResource("3_eo6r7")
+dialogue_text = "Te seguire con gusto"
+is_recruit_trigger = true
 
 [node name="Enemys" parent="." index="14" unique_id=219018256]
 z_index = 6

@@ -157,6 +157,12 @@ animations = [{
 }]
 
 [node name="GoblinTorch" unique_id=176907120 instance=ExtResource("1_mwjcn")]
+character_name = "Goblin"
+faction = 1
+max_hp = 15
+strength = 4
+defense = 4
+move_range = 5
 hit_sfx = ExtResource("2_qgvj7")
 attack_sfx = ExtResource("3_nhvyl")
 

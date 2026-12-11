@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://bys5x01423uem" path="res://levels/level_01.tscn" id="3_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://8r2bvnmfbema" path="res://scenes/ui/speech_bubble.tscn" id="3_tefeu"]
 [ext_resource type="PackedScene" uid="uid://dbh3qyl6qygkw" path="res://scenes/battle_map.tscn" id="4_tipki"]
+[ext_resource type="PackedScene" uid="uid://f3unx1ubf6p6" path="res://levels/level_03.tscn" id="4_trceg"]
+[ext_resource type="PackedScene" uid="uid://8ancn2a3wted" path="res://levels/level_02.tscn" id="5_a8y0u"]
 [ext_resource type="PackedScene" uid="uid://dbtxt5vyhx260" path="res://scenes/ui/phase_banner.tscn" id="5_choun"]
 [ext_resource type="PackedScene" uid="uid://b7p4xmawpr1jk" path="res://scenes/ui/unit_info_card.tscn" id="5_tbgi4"]
 [ext_resource type="Script" uid="uid://dpo6bw7dhf42x" path="res://scripts/Combat/CombatPreview.gd" id="8_85g3d"]
@@ -14,7 +16,7 @@
 
 [node name="Main" type="Node2D" unique_id=1396697347]
 script = ExtResource("1_jyhfs")
-level_scenes = Array[PackedScene]([ExtResource("2_jyhfs"), ExtResource("3_o6xl0")])
+level_scenes = Array[PackedScene]([ExtResource("2_jyhfs"), ExtResource("3_o6xl0"), ExtResource("4_trceg"), ExtResource("5_a8y0u")])
 
 [node name="SceneContainer" type="Node" parent="." unique_id=1730403028]
 
@@ -62,3 +64,11 @@ offset_right = 487.0
 offset_bottom = 120.0
 
 [node name="Rooster" parent="UI_Layer" unique_id=512544669 instance=ExtResource("11_ya4ey")]
+
+[node name="TurnLabel" type="Label" parent="UI_Layer" unique_id=1479534558]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 19.0
+grow_horizontal = 0

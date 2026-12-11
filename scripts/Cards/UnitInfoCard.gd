@@ -20,7 +20,8 @@ const CLASS_ICONS: Dictionary = {
 	"Monk": preload("res://Assets/Tiny Swords/UI Elements/UI Elements/Human Avatars/Avatars_04.png"),
 	"Prota": preload("res://Assets/Tiny Swords/UI Elements/UI Elements/Human Avatars/Avatars_05.png"),
 	"GoblinTorch": preload("res://Assets/Tiny Swords/Enemys/Goblings/Avatar_goblin_torch.png"),
-	"GoblinDynamite": preload("res://Assets/Tiny Swords/Enemys/Goblings/Avatar_goblin_dynamite.png")
+	"GoblinDynamite": preload("res://Assets/Tiny Swords/Enemys/Goblings/Avatar_goblin_dynamite.png"),
+	"GoblinKamikaze": preload("res://Assets/Tiny Swords/Enemys/Goblings/Avatar_goblin_barrel.png")
 }
 
 var _monitored_unit: Unit = null

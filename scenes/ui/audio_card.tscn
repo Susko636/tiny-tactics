@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://oeckmd4soknr" path="res://scripts/Audio/AudioCard.gd" id="1_8qt1k"]
 [ext_resource type="Texture2D" uid="uid://cqnkkvdx1dwni" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Banners/Banner.png" id="1_u0n7f"]
+[ext_resource type="PackedScene" uid="uid://cocd5c1jfcbda" path="res://scenes/ui/cancel_button.tscn" id="3_jyul5"]
 
 [node name="AudioCard" type="Control" unique_id=355510544]
 layout_mode = 3
@@ -88,3 +89,21 @@ offset_transform_position = Vector2(0, 5)
 max_value = 1.0
 step = 0.05
 value = 0.1
+
+[node name="Control" type="Control" parent="CenterContainer/NinePatchRect/MarginContainer/VBoxContainer" unique_id=176425955]
+layout_mode = 2
+
+[node name="CancelButton" parent="CenterContainer/NinePatchRect/MarginContainer/VBoxContainer/Control" unique_id=1514922031 instance=ExtResource("3_jyul5")]
+layout_mode = 0
+offset_left = 321.0
+offset_top = 49.0
+offset_right = 321.0
+offset_bottom = 49.0
+
+[node name="Label" type="Label" parent="CenterContainer/NinePatchRect/MarginContainer/VBoxContainer/Control/CancelButton" unique_id=1542578565]
+layout_mode = 0
+offset_left = -73.0
+offset_top = -47.0
+offset_right = -25.0
+offset_bottom = -28.0
+text = "Volver"

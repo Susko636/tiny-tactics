@@ -16,6 +16,7 @@ const CELL_CENTER_OFFSET: Vector2 = Vector2(32, 32)
 @export var is_leader: bool = false
 @export var is_healer: bool = false
 @export var is_explosive: bool = false
+@export var required_missions_cleared: int = 0
 
 @export_group("Estadísticas")
 @export var max_hp: int = 10
@@ -41,6 +42,7 @@ var active_projectile: Projectile = null
 var current_hp: int = 10
 var grid_coord: Vector2i = Vector2i.ZERO
 var last_target_world_pos: Vector2 = Vector2.ZERO
+var custom_id: String = ""
 
 var has_acted: bool = false:
 	set(value):
@@ -179,7 +181,7 @@ func _play_sfx(stream: AudioStream) -> void:
 
 func get_profile_data() -> Dictionary:
 	return {
-		"id": character_name,
+		"id": custom_id if custom_id != "" else character_name,
 		"character_name": character_name,
 		"scene_path": scene_file_path,
 		"max_hp": max_hp,

@@ -11,9 +11,10 @@ extends Node
 @onready var phase_banner: PhaseBanner = $UI_Layer/PhaseBanner
 @onready var pause_menu: PauseMenu = $UI_Layer/PauseMenu
 @onready var rooster_ui: RoosterUI = $UI_Layer/Rooster
+@onready var turn_label: Label = $UI_Layer/TurnLabel
 
-const MAX_TOTAL_ROSTER: int = 8
-const MAX_ACTIVE_ROSTER: int = 6
+const MAX_TOTAL_ROSTER: int = 10
+const MAX_ACTIVE_ROSTER: int = 7
 
 var next_mission_index: int = 1
 var current_level_index: int = 0
@@ -23,6 +24,7 @@ var is_defeat: bool = false
 @export var ui_card_info: AudioStream
 var total_roster: Array[Dictionary] = []
 var active_roster_ids: Array[String] = []
+var building_recruit_claims: Dictionary = {}
 
 func _ready() -> void:
 
@@ -56,7 +58,7 @@ func load_level(index: int) -> void:
 	
 	if total_roster.is_empty():
 		_register_initial_leader(battle_map)
-	elif current_level_index == 0:
+	if current_level_index == 0:
 		_cleanup_already_recruited_npcs(battle_map)
 	else:
 		_spawn_roster_units(battle_map)
@@ -72,19 +74,46 @@ func load_level(index: int) -> void:
 
 	battle_map.set_process_unhandled_input(true)
 	battle_map.cursor.is_active = true
+	
+	if turn_label:
+		turn_label.visible = current_level_index > 0
+		_update_turn_label(max(1, battle_map.current_turn))
 
 func _cleanup_already_recruited_npcs(map: BattleMap) -> void:
 	var npcs_container := map.get_node_or_null("NPCs")
 	if not npcs_container:
 		return
+
+	var missions_cleared: int = next_mission_index - 1
 	var recruited_ids: Array[String] = []
 	for member in total_roster:
 		recruited_ids.append(member.get("id", ""))
-	
+
 	for node in npcs_container.get_children():
-		if node is Unit and node.get_profile_data().get("id", "") in recruited_ids:
-			map.units_by_cell.erase(node.grid_coord)
-			node.queue_free()
+		if node is Unit:
+			var already_recruited: bool = node.get_profile_data().get("id", "") in recruited_ids
+			var not_unlocked_yet: bool = missions_cleared < node.required_missions_cleared
+
+			if already_recruited or not_unlocked_yet:
+				node.hide()
+				map.units_by_cell.erase(node.grid_coord)
+				for child in node.get_children():
+					if child is MapInteractionTrigger:
+						for cell in child.trigger_cells:
+							map.triggers_by_cell.erase(cell)
+				node.queue_free()
+
+func get_building_recruit_status(building_id: String) -> String:
+	if total_roster.size() >= MAX_TOTAL_ROSTER:
+		return "full"
+	var last_claimed_stage: int = building_recruit_claims.get(building_id, 0)
+	if next_mission_index <= last_claimed_stage:
+		return "cooldown"
+	return "available"
+
+func claim_building_recruit(building_id: String) -> int:
+	building_recruit_claims[building_id] = next_mission_index
+	return next_mission_index
 	
 func _connect_battle_map_signals(map: BattleMap) -> void:
 	
@@ -96,7 +125,8 @@ func _connect_battle_map_signals(map: BattleMap) -> void:
 	map.phase_changed.connect(_on_phase_changed)
 	map.cursor_hovered_unit.connect(_on_cursor_hovered_unit)
 	map.unit_recruited.connect(_on_unit_recruited)
-
+	map.turn_changed.connect(_on_turn_changed)
+	
 func _on_unit_action_needed(can_attack: bool, menu_pos: Vector2) -> void:
 	
 	if not is_instance_valid(battle_map):
@@ -300,3 +330,16 @@ func _set_map_input_enabled(enabled: bool) -> void:
 		battle_map.cursor.set_process(enabled)
 		battle_map.cursor.set_process_input(enabled)
 		battle_map.cursor.set_process_unhandled_input(enabled)
+
+func _on_turn_changed(turn: int) -> void:
+	_update_turn_label(turn)
+
+func _update_turn_label(turn: int) -> void:
+	if not turn_label or current_level_index <= 0:
+		return
+
+	if is_instance_valid(battle_map) and battle_map.victory_condition is SurviveTurnsCondition:
+		var target: int = (battle_map.victory_condition as SurviveTurnsCondition).target_turns
+		turn_label.text = "Turno: %d / %d" % [turn, target]
+	else:
+		turn_label.text = "Turno: %d" % turn

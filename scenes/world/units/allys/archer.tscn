@@ -154,6 +154,12 @@ animations = [{
 }]
 
 [node name="Archer" unique_id=176907120 instance=ExtResource("1_fwsbj")]
+character_name = "Arquero"
+max_hp = 12
+defense = 3
+move_range = 5
+min_range = 3
+max_range = 3
 hit_sfx = ExtResource("2_aoo48")
 attack_sfx = ExtResource("3_ui7es")
 throw_sfx = ExtResource("2_j7665")

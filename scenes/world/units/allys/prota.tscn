@@ -152,6 +152,12 @@ animations = [{
 }]
 
 [node name="Prota" unique_id=176907120 instance=ExtResource("1_1yidy")]
+character_name = "Prota"
+is_leader = true
+max_hp = 15
+strength = 4
+defense = 4
+move_range = 6
 hit_sfx = ExtResource("2_3wkq4")
 attack_sfx = ExtResource("2_y1mio")
 

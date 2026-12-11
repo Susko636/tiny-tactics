@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bxgy7x45wxec3"]
+
+[ext_resource type="Texture2D" uid="uid://cafhccgnn6c7x" path="res://Assets/Tiny Swords/Terrain/Decorations/Mix/Bridge_All.png" id="1_wf5a4"]
+
+[node name="BridgeH" type="StaticBody2D" unique_id=1847939522]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2015502030]
+position = Vector2(30.999996, 63)
+scale = Vector2(1.0333333, 1)
+texture = ExtResource("1_wf5a4")
+region_enabled = true
+region_rect = Rect2(-1.1489716, 81.15804, 65.8067, 157.1753)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1501204692]

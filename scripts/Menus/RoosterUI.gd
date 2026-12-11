@@ -4,6 +4,11 @@ extends Control
 signal confirmed(selected_ids: Array[String])
 signal cancelled
 
+const GRID_COLUMNS: int = 5
+const GRID_SLOTS: int = 10
+const CONFIRM_INDEX: int = 10
+const CANCEL_INDEX: int = 11
+
 @onready var count_label: Label = $Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/Header/CountLabel
 @onready var cards_grid: GridContainer = %CardsGrid
 @onready var confirm_button: Button = $Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/ButtonsBar/ConfirmButton
@@ -11,14 +16,13 @@ signal cancelled
 
 var _total_roster: Array[Dictionary] = []
 var _selected_ids: Array[String] = []
-var _max_active: int = 6
+var _max_active: int = 7
 
-# Índices 0..7 = tarjetas de la grilla (4x2)
-# Índice 8 = ConfirmButton (azul), Índice 9 = CancelButton (rojo)
+# Índices 0..9 = tarjetas de la grilla (5x2)
+# Índice 10 = ConfirmButton (azul), Índice 11 = CancelButton (rojo)
 var _focus_index: int = 0
 
 func _ready() -> void:
-
 	hide()
 	cancel_button.focus_mode = Control.FOCUS_NONE
 	confirm_button.focus_mode = Control.FOCUS_NONE
@@ -31,7 +35,7 @@ func _ready() -> void:
 		if card:
 			card.card_clicked.connect(_on_card_clicked.bind(i))
 
-func open(total_roster: Array[Dictionary], active_ids: Array[String], max_active: int = 6) -> void:
+func open(total_roster: Array[Dictionary], active_ids: Array[String], max_active: int = 7) -> void:
 	_total_roster = total_roster
 	_max_active = max_active
 	_selected_ids.clear()
@@ -79,37 +83,37 @@ func _check_dir(event: InputEvent, custom_action: StringName, ui_action: StringN
 func _move_focus(dx: int, dy: int) -> void:
 	var prev_index: int = _focus_index
 
-	if _focus_index < 8:
-		var col: int = _focus_index % 4
-		var row: int = _focus_index / 4
+	if _focus_index < GRID_SLOTS:
+		var col: int = _focus_index % GRID_COLUMNS
+		var row: int = _focus_index / GRID_COLUMNS
 
 		if dx != 0:
-			col = posmod(col + dx, 4)
-			_focus_index = row * 4 + col
+			col = posmod(col + dx, GRID_COLUMNS)
+			_focus_index = row * GRID_COLUMNS + col
 		elif dy > 0:
 			if row == 0:
-				_focus_index = 4 + col
+				_focus_index = GRID_COLUMNS + col
 			else:
 				# Baja de la fila inferior de tarjetas a los botones (izq -> azul, der -> rojo)
-				_focus_index = 8 if col < 2 else 9
+				_focus_index = CONFIRM_INDEX if col < 3 else CANCEL_INDEX
 		elif dy < 0 and row == 1:
 			_focus_index = col
 	else:
-		# Está parado sobre los botones inferiores (8 = Confirmar, 9 = Cancelar)
+		# Está parado sobre los botones inferiores (10 = Confirmar, 11 = Cancelar)
 		if dx != 0:
-			_focus_index = 9 if _focus_index == 8 else 8
+			_focus_index = CANCEL_INDEX if _focus_index == CONFIRM_INDEX else CONFIRM_INDEX
 		elif dy < 0:
-			_focus_index = 5 if _focus_index == 8 else 6
+			_focus_index = 6 if _focus_index == CONFIRM_INDEX else 8
 
 	if _focus_index != prev_index:
 		UISoundManager.play_info_card()
 		_update_focus_visuals()
 
 func _handle_accept() -> void:
-	if _focus_index == 8:
+	if _focus_index == CONFIRM_INDEX:
 		_emit_confirm()
 		return
-	if _focus_index == 9:
+	if _focus_index == CANCEL_INDEX:
 		_emit_cancel()
 		return
 
@@ -129,7 +133,7 @@ func _handle_accept() -> void:
 	_update_focus_visuals()
 
 func _handle_cancel() -> void:
-	if _focus_index >= 8:
+	if _focus_index >= GRID_SLOTS:
 		_emit_cancel()
 		return
 
@@ -145,7 +149,7 @@ func _handle_cancel() -> void:
 			return
 
 	# Si apretás cancelar sobre una carta que ya estaba deseleccionada, lleva el focus al botón rojo
-	_focus_index = 9
+	_focus_index = CANCEL_INDEX
 	UISoundManager.play_info_card()
 	_update_focus_visuals()
 
@@ -188,8 +192,8 @@ func _update_focus_visuals() -> void:
 			card.set_focused(i == _focus_index)
 
 	# Resaltado visual cuando el focus está sobre los botones inferiores
-	confirm_button.modulate = Color(1.2, 1.15, 0.7, 1.0) if _focus_index == 8 else Color.WHITE
-	cancel_button.modulate = Color(1.2, 1.15, 0.7, 1.0) if _focus_index == 9 else Color.WHITE
+	confirm_button.modulate = Color(1.2, 1.15, 0.7, 1.0) if _focus_index == CONFIRM_INDEX else Color.WHITE
+	cancel_button.modulate = Color(1.2, 1.15, 0.7, 1.0) if _focus_index == CANCEL_INDEX else Color.WHITE
 
 func _get_card_at(index: int) -> UnitInfoCard:
 	if index < 0 or index >= cards_grid.get_child_count():

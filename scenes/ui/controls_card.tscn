@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d1m5vptc16m3i" path="res://scripts/Cards/ControlsCard.gd" id="1_kua1h"]
 [ext_resource type="Texture2D" uid="uid://cqnkkvdx1dwni" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Banners/Banner.png" id="2_v0w0i"]
+[ext_resource type="PackedScene" uid="uid://cocd5c1jfcbda" path="res://scenes/ui/cancel_button.tscn" id="3_v0w0i"]
 
 [node name="ControlsCard" type="Control" unique_id=355510544]
 layout_mode = 3
@@ -109,3 +110,21 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
 text = "P / Esc"
+
+[node name="Control" type="Control" parent="CenterContainer/NinePatchRect/MarginContainer/VBoxContainer" unique_id=1948889774]
+layout_mode = 2
+
+[node name="CancelButton" parent="CenterContainer/NinePatchRect/MarginContainer/VBoxContainer/Control" unique_id=1514922031 instance=ExtResource("3_v0w0i")]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 9.0
+offset_right = 302.0
+offset_bottom = 9.0
+
+[node name="Label" type="Label" parent="CenterContainer/NinePatchRect/MarginContainer/VBoxContainer/Control/CancelButton" unique_id=1800417696]
+layout_mode = 0
+offset_left = -74.0
+offset_top = -47.0
+offset_right = -26.0
+offset_bottom = -28.0
+text = "Volver"

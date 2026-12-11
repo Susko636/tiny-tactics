@@ -99,6 +99,8 @@ y_sort_enabled = true
 
 [node name="Spawn5" type="Marker2D" parent="PlayerSpawn" unique_id=1421147539]
 
+[node name="Spawn6" type="Marker2D" parent="PlayerSpawn" unique_id=1269715613]
+
 [node name="Props" type="Node2D" parent="." unique_id=1797263063]
 z_index = 5
 y_sort_enabled = true

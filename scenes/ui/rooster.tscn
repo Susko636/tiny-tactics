@@ -3,9 +3,8 @@
 [ext_resource type="Script" uid="uid://b0e7f7l4pv6er" path="res://scripts/Menus/RoosterUI.gd" id="1_gqhc6"]
 [ext_resource type="Texture2D" uid="uid://bf6we8xrpf2g3" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Papers/RegularPaper.png" id="1_knja2"]
 [ext_resource type="PackedScene" uid="uid://b7p4xmawpr1jk" path="res://scenes/ui/unit_info_card.tscn" id="3_ttpj1"]
-[ext_resource type="Texture2D" uid="uid://cp565arru3tav" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/SmallRedRoundButton_Regular.png" id="4_mmjl7"]
-[ext_resource type="Texture2D" uid="uid://cunmx8krmlwbc" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/SmallRedRoundButton_Pressed.png" id="5_wpdxl"]
 [ext_resource type="Texture2D" uid="uid://yt5888bcolro" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/SmallBlueRoundButton_Regular.png" id="6_r2ur6"]
+[ext_resource type="PackedScene" uid="uid://cocd5c1jfcbda" path="res://scenes/ui/cancel_button.tscn" id="6_wpdxl"]
 [ext_resource type="Texture2D" uid="uid://dml74jlhiehjv" path="res://Assets/Tiny Swords/UI Elements/UI Elements/Buttons/SmallBlueRoundButton_Pressed.png" id="7_8gsk3"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8gsk3"]
@@ -15,16 +14,6 @@ expand_margin_top = 70.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mx7if"]
 texture = ExtResource("7_8gsk3")
-expand_margin_left = 100.0
-expand_margin_top = 70.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_r2ur6"]
-texture = ExtResource("4_mmjl7")
-expand_margin_left = 100.0
-expand_margin_top = 70.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wpdxl"]
-texture = ExtResource("5_wpdxl")
 expand_margin_left = 100.0
 expand_margin_top = 70.0
 
@@ -108,7 +97,7 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(0, -25)
 theme_override_constants/h_separation = 3
 theme_override_constants/v_separation = -40
-columns = 4
+columns = 5
 
 [node name="Slot1" type="Control" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/CardsGrid" unique_id=67396136]
 layout_mode = 2
@@ -214,11 +203,37 @@ scale = Vector2(0.55, 0.55)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
+[node name="Slot9" type="Control" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/CardsGrid" unique_id=923374131]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="UnitInfoCard" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/CardsGrid/Slot9" unique_id=1106110793 instance=ExtResource("3_ttpj1")]
+layout_mode = 0
+offset_top = 4.0
+offset_bottom = 4.0
+scale = Vector2(0.55, 0.55)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Slot10" type="Control" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/CardsGrid" unique_id=1494219771]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="UnitInfoCard" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/CardsGrid/Slot10" unique_id=2141177038 instance=ExtResource("3_ttpj1")]
+layout_mode = 0
+offset_top = 4.0
+offset_bottom = 4.0
+scale = Vector2(0.55, 0.55)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
 [node name="ButtonsBar" type="HBoxContainer" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer" unique_id=203621627]
 custom_minimum_size = Vector2(100, 30)
 layout_mode = 2
 offset_transform_enabled = true
-offset_transform_position = Vector2(31, 25)
+offset_transform_position = Vector2(56, 25)
 theme_override_constants/separation = 80
 alignment = 1
 
@@ -236,16 +251,14 @@ offset_bottom = -13.0
 theme_override_font_sizes/font_size = 20
 text = "Jugar"
 
-[node name="CancelButton" type="Button" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/ButtonsBar" unique_id=775274545]
+[node name="CancelButton" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/ButtonsBar" unique_id=1514922031 instance=ExtResource("6_wpdxl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_r2ur6")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_wpdxl")
 
-[node name="Label2" type="Label" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/ButtonsBar/CancelButton" unique_id=811885912]
+[node name="Label" type="Label" parent="Dimmer/MarginContainer/NinePatchRect/MarginContainer/VBoxContainer/ButtonsBar/CancelButton" unique_id=1645684280]
 layout_mode = 0
-offset_left = -77.5
+offset_left = -75.5
 offset_top = -34.0
-offset_right = -17.5
-offset_bottom = -11.0
-theme_override_font_sizes/font_size = 19
+offset_right = -21.5
+offset_bottom = -14.0
+theme_override_font_sizes/font_size = 18
 text = "Volver"

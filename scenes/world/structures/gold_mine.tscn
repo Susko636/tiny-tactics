@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cpk3t13d54luw"]
+
+[ext_resource type="Texture2D" uid="uid://c2twj5qnxrqqo" path="res://Assets/Tiny Swords/Buildings/Gold Mine/GoldMine_Active.png" id="1_kyr36"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_giedc"]
+size = Vector2(128, 64)
+
+[node name="GoldMine" type="StaticBody2D" unique_id=1468734965]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=768627336]
+position = Vector2(64, 0)
+texture = ExtResource("1_kyr36")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1645365819]
+position = Vector2(64, 32)
+shape = SubResource("RectangleShape2D_giedc")

@@ -9,6 +9,7 @@ signal match_lost
 signal phase_changed(phase: StringName)
 signal cursor_hovered_unit(unit: Unit)
 signal unit_recruited(unit_data: Dictionary)
+signal turn_changed(turn: int)
 
 const CELL_SIZE: Vector2 = Vector2(64, 64)
 
@@ -31,6 +32,7 @@ var units_by_cell: Dictionary = {}
 var selected_unit: Unit = null
 var reachable_cells: Dictionary = {}
 var attackable_cells: Array[Vector2i] = []
+var current_turn: int = 0
 
 var unit_original_cell: Vector2i = Vector2i.ZERO
 var unit_destination_cell: Vector2i = Vector2i.ZERO
@@ -473,6 +475,14 @@ func get_unit_at_cell(cell: Vector2i) -> Unit:
 	return units_by_cell.get(cell, null)
 
 func _on_turn_phase_changed(phase: StringName) -> void:
+	
+	if turn_manager.is_player_phase():
+		current_turn += 1
+		turn_changed.emit(current_turn)
+		check_mission_status()
+		if current_state == states.get(&"game_over"):
+			return
+
 	phase_changed.emit(phase)
 
 func get_adjacent_interaction(cell: Vector2i) -> MapInteractionTrigger:

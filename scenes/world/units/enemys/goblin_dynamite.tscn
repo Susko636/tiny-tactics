@@ -162,6 +162,7 @@ animations = [{
 character_name = "Dynamiter"
 faction = 1
 is_explosive = true
+max_hp = 12
 strength = 6
 defense = 3
 move_range = 4
